@@ -1,0 +1,91 @@
+---
+title: "Exercises"
+author: "NAME AND SURNAME"
+date: "Friday, September 5th, 2025"
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Exam September
+
+### Friday, September 5th, 2025
+
+------------------------------------------------------------------------
+
+YOU WILL FIND THE INSTRUCTIONS FOR THE R PART OF THE EXAM BELOW. [READ THE INSTRUCTIONS CAREFULLY] AND REMEMBER TO SAVE AND UPLOAD YOUR .Rmd, .HTML and Workspace ON "ESAMIONLINE".
+
+-1. Rename the file with your family name (in the "author" space).
+
+0.  Load the dataset "Ais_Sep2025.Rdata" by simply clicking on it in the file section at the bottom right, considering the folder where the file is located as the working directory. The data set collects physical and hematological measurements on 202 athletes (102 male and 100 female) in different sports. The variables are listed below.
+
+1.	sex	categorical, levels: female, male
+2.	RCC	red cell count (numeric)
+3.	WCC	white cell count (numeric)
+4.	Hc	Hematocrit (numeric)
+5.	Hg	Hemoglobin (numeric)
+6.	Fe	plasma ferritin concentration (numeric)
+7.	BMI	body mass index, weight/(height)² (numeric)
+8.	SSF	sum of skin folds (numeric)
+9.	Bfat	body fat percentage (numeric)
+10.	LBM	lean body mass (numeric)
+11.	Ht	height, cm (numeric)
+12.	Wt	weight, kg (numeric)
+
+## Exercise 1
+
+1. Is there a difference in the mean BMI between female and male? Comment on this. 
+
+    ```{r}
+    
+    ```
+
+2.  Implement a multiple regression model to study the relationships between the body fat percentage and the other variables.
+
+    ```{r}
+    
+    ```
+
+3. Which predictors are statistically significant? Comment on this and re-run the model using only the statistically significant predictors.
+
+    ```{r}
+    
+    ```
+
+4.  Interpret the coefficient of "sex".
+**SUGGESTION**: see also the description of the data set at the beginning of this file.
+
+5.  Interpret the coefficient of "Ht" if your surname begins with a letter from F to N, and that of "Wt" if it begins with a letter from O to Z.
+**SUGGESTION**: see also the description of the data set at the beginning of this file.
+
+6. Are there outliers? If yes, classify them by identifying their typology and properly justifying your answer.
+**ATTENTION**: remember to use the input "id.n" in the plot function.
+
+    ```{r}
+    
+    ```
+
+## Exercise 2
+
+Use the same data set for the following points.
+
+1. Fit a robust Gaussian mixture model using the "tclust" package, considering only numerical variables and setting $G = 2$ and $\alpha = 0.10$.
+
+    ```{r}
+    
+    ```
+
+2. Evaluate the results by building the confusion matrix between the estimated partition in two groups and the theoretical one defined by sex. How many misclassifications are there, excluding the outliers? 
+
+    ```{r}
+   
+    ```
+
+3. What changes in the misclassification rate when you increase the proportion of outliers $\alpha$ compared to Point 1? Comment on this, justifying you response.
+
+    ```{r}
+   
+    ```
+
+

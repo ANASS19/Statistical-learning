@@ -1,0 +1,176 @@
+---
+title: "Advanced Foundations of Statistics for AI - Lecture 2"
+author: "Giorgia Zaccaria"
+date: "November 4, 2025"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Practical lectures
+
+### Lecture 3
+
+### Tuesday, November 4, 2025
+
+### Giorgia Zaccaria [giorgia.zaccaria\@unimib.it](mailto:giorgia.zaccaria@unimib.it){.email}
+
+------------------------------------------------------------------------
+
+# Lecture Overview
+
+1.  Introduction to Multiple Linear Regression
+2.  Multiple Linear Regression (model parameter estimates, confidence intervals, test, prediction, evaluation, qualitative predictors)
+
+------------------------------------------------------------------------
+
+#### 1. Introduction to Multiple Linear Regression
+
+------------------------------------------------------------------------
+
+#### Exercise 1
+
+Recall the last exercise of Lecture 2.
+
+You are a data scientist analyzing ice cream sales for a small ice cream shop in a coastal town. You have collected data on daily temperature (in degrees Celsius) and the corresponding daily sales (in dollars) for the past month. You suspect that temperature positively influences ice cream sales.
+
+However, the shop owner believes there is also an underlying trend. Specifically, they claim that during weekends (Saturdays and Sundays), people tend to buy more ice cream, regardless of the temperature.
+
+1.  Generate your data by considering the following variables:
+
+-   "temperature" (°C - daily average temperature) as normally distributed with mean and variance equal 25.
+
+-   "weekend" representing Saturdays and Sundays in a month, i.e., as a binary variable with 1 for Saturday and Sunday, 0 otherwise.
+
+-   "sales"(\$ -- daily total sales) as 50 + 3\*temperature + 20 \* weekend + error, where error is normally distributed with zero mean and standard deviation equals 5.
+
+    ```{r}
+    set.seed(123)
+    days <- 30
+    temperature <- rnorm(days, mean = 25, sd = 5)
+    weekend <- c(rep(0, 5), 1, 1, rep(0, 5), 1, 1, rep(0, 5), 1, 1, rep(0, 5), 1, 1,
+                 rep(0, 2))
+    sales <- 50 + 3 * temperature + 20 * weekend + rnorm(days, mean = 0, sd = 5)
+    data <- data.frame(temperature, sales, weekend)
+    str(data)
+    ```
+
+2.  Perform a simple linear regression to examine the relationship between temperature and ice cream sales.
+
+    ```{r}
+    plot(data$temperature, data$sales, pch = 19)
+    cor(data$temperature, data$sales)
+    reg.icecream <- lm(sales ~ temperature, data = data)  
+    ```
+
+3.  Interpret carefully both the coefficients.
+
+    ```{r}
+
+    ```
+
+4.  Is the coefficient of temperature statistically significant?
+
+    ```{r}
+
+    ```
+
+5.  Do you believe that these results are meaningful without considering the variable "weekend"? Comment on this.
+
+6.  Perform a multiple linear regression by including the variable "weekend".
+
+```{r}
+
+```
+
+7.  Interpret the coefficient of temperature and highlight the differences with the previous analysis.
+
+8.  Which is the interpretation of the coefficient of weekend?
+
+#### 2. Multiple Linear Regression (model parameter estimates, confidence intervals, test, prediction, evaluation, qualitative predictors)
+
+------------------------------------------------------------------------
+
+#### Exercise 2
+
+0.  Consider the data set "Automobiles" used in the previous lecture.
+
+    You can upload it directly from the .RData file called "Automobiles.RData". No pre-processing is needed, as this has already been done.
+
+    ```{r}
+    load("~/Library/CloudStorage/GoogleDrive-giorgia.zaccaria@unimib.it/My Drive/PCs/ASUS/RICERCA/LEZIONI/LEZIONI 2025-2026/ADVANCED FOUNDATIONS OF STATISTICS FOR AI/Practical Lectures/Automobiles.RData") # Insert you working directory to run it.
+    ```
+
+1.  Consider the variables "horsepower", "highway-mpg", "length", "stroke", "fuel-type" and "price" and remove the observations with NA values.
+
+    ```{r}
+    which(colnames(Automobiles) %in% c("horsepower", "highway-mpg", "length", "stroke", "fuel-type", "price"))
+
+    data <- Automobiles[, which(colnames(Automobiles) %in% c("horsepower", "highway-mpg", "length", "stroke", "fuel-type", "price"))]
+
+    which(is.na(data))
+    ? na.omit
+    data.compl <- na.omit(data)
+    str(data.compl)
+    ```
+
+2.  Represent the data.
+
+    ```{r}
+
+    ```
+
+3.  Run a multiple linear regression to study the relationships between "price" (outcome) and the other variables and see the results.
+
+    ```{r}
+
+    ```
+
+4.  Which predictors significantly contribute to the price of a car?
+
+5.  If we consider the simple linear regression with "highway-mpg" as predictor, which is the result? Comment on this.
+
+    ```{r}
+
+    ```
+
+6.  Considering all the predictors, is there a linear relationship between at least one of them and the price of a car?
+
+7.  Run a multiple linear regression model by removing the predictors whose relationship with "price" is not statistically significant.
+
+    ```{r}
+
+    ```
+
+8.  Which is the model fit? Which is the difference with respect to the previous model? Comment the results.
+
+9.  Which is the interpretation of the regression coefficients of the quantitative predictors?
+
+10. Which is the interpretation of the regression coefficient for the qualitative predictor?
+
+    ```{r}
+
+    ```
+
+11. Compute and interpret the confidence and prediction interval for diesel cars, of 200-inch length and 200 horsepower at $90\%$.
+
+    ```{r}
+
+    ```
+
+12. Potential problems: are the predictors collinear? Considering all the predictors, not only the selected ones.
+
+    ```{r}
+
+    ```
+
+13. Potential problems: are there outliers? If yes, of which type?
+
+    ```{r}
+
+    ```

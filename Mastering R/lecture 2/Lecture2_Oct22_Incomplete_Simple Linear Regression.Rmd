@@ -1,0 +1,237 @@
+---
+title: "Advanced Foundations of Statistics for AI - Lecture 2"
+author: "Giorgia Zaccaria"
+date: "October 22, 2025"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Practical lectures
+
+### Lecture 2
+
+### Wednesday, October 22, 2025
+
+### Giorgia Zaccaria [giorgia.zaccaria\@unimib.it](mailto:giorgia.zaccaria@unimib.it){.email}
+
+------------------------------------------------------------------------
+
+# Lecture Overview
+
+1.  Simple Linear Regression (model parameter estimates, confidence intervals, test, prediction)
+
+------------------------------------------------------------------------
+
+#### 1. Simple Linear Regression
+
+------------------------------------------------------------------------
+
+0.  Go to UCI repository <https://archive.ics.uci.edu/ml/datasets/Automobile> and download the data set and its description (you can find them also in the lecture folder).
+
+1.  Import the data set: I call it "Automobiles". See its structure and rename the variables.
+
+
+    ```{r}
+       Automobiles <- read.csv("C:/Users/19991/Desktop/Statistics/Mastering R/lecture 2/Automobiles.txt", header = FALSE)
+    str(Automobiles)
+    colnames(Automobiles) <- c("symboling", "normalized-losses", "make",
+                               "fuel-type", "aspiration", "num-of-doors", 
+                               "body-style", "drive-wheels", "engine-location",
+                               "wheel-base", "length", "width", "height", 
+                               "curb-weight", "engine-type", "num-of-cylinders",
+                               "engine-size", "fuel-system", "bore", "stroke",
+                               "compression-ratio", "horsepower", "peak-rpm", 
+                               "city-mpg", "highway-mpg", "price")
+    colnames(Automobiles)
+    ```
+
+2.  Are the variable types coherent with the metadata? If not, change them.
+
+    ```{r}
+    str(Automobiles)
+    
+    Automobiles$`normalized-losses` <- as.numeric(Automobiles$`normalized-losses`)
+    
+    for (j in 19:26) {Automobiles[, j] <- as.numeric(Automobiles[, j])}
+    
+    str(Automobiles)
+    
+
+    for (j in 1:dim(Automobiles)[2]) {
+      if (is.character(Automobiles[, j])) {
+        Automobiles[, j] <- as.factor(Automobiles[, j])
+      } 
+    }
+    
+    str(Automobiles)
+    ```
+
+    
+
+3.  Perform a descriptive analysis of the data set.
+
+    ```{r}
+    ? summary
+    summary(Automobiles)
+    ```
+
+4.  Consider the variables "horsepower" and "price" and plot them.
+
+    ```{r}
+    ? plot
+  plot(Automobiles$horsepower, Automobiles$price, pch = 19, xlab = "Horsepower", ylab = "Price")
+    ```
+
+5.  Which is their correlation? Is there a relationship between the two variables? If yes, of which kind?
+
+    ```{r}
+data <- data.frame(Automobiles$horsepower, Automobiles$price)
+    
+    cor(data)
+    
+    summary(data)
+```
+
+
+    ```{r}
+which(is.na(data),arr.ind = 
+            TRUE)
+```
+
+
+    ```{r}
+    data.clean 
+    
+```
+
+  We have to remove the NA values, by removing the corresponding rows.
+
+    ```{r}
+? which
+    which(is.na(data), arr.ind = TRUE)[, 1]
+    data.clean <- data.frame(data[-which(is.na(data), arr.ind = TRUE)[, 1], ])
+    summary(data.clean)
+    colnames(data.clean) <- c("horsepower", "price")
+    cor(data.clean)
+    ```
+
+6.  Fit a simple linear regression model and interpret the results.
+
+    ```{r}
+    ? lm
+  reg.auto <- lm(price ~ horsepower, data = data.clean)
+  summary(reg.auto)
+    ```
+
+7.  Which is the interpretation of the coefficient of horsepower?
+
+    ```{r}
+
+    ```
+
+8.  Plot the regression line over the scatterplot.
+
+```{r}
+  plot(Automobiles$horsepower, Automobiles$price, pch = 19, xlab = "Horsepower", ylab = "Price")
+abline(reg.auto, col = "red", lwd = 2)
+```
+
+9.  Compute the confidence interval for the model parameters and interpret them.
+
+    ```{r}
+    ? confint
+    confint(reg.auto, level = 0.90)
+    ```
+
+    ```{r}
+
+    ```
+
+10. Is the coefficient for horsepower statistically significant? Justify your response.
+
+    ```{r}
+
+    ```
+
+11. Which is the accuracy of the model?
+
+    ```{r}
+
+    ```
+
+12. **Potential errors: outliers.** Look at the scatterplot of the data. Do you think there are outliers in this data set?
+
+Connect the scatterplot with the plot of "Residuals vs Leverage" that you can obtained from the function "plot.lm".
+
+    ```{r}
+    ? plot.lm
+    plot(reg.auto, which = 5, id.n = nrow(data.clean))
+    ```
+
+#### Exercise 2
+
+You are a data scientist analyzing ice cream sales for a small ice cream shop in a coastal town. You have collected data on daily temperature (in degrees Celsius) and the corresponding daily sales (in dollars) for the past month. You suspect that temperature positively influences ice cream sales.
+
+However, the shop owner believes there is also an underlying trend. Specifically, they claim that during weekends (Saturdays and Sundays), people tend to buy more ice cream, regardless of the temperature.
+
+1.  Generate your data by considering the following variables:
+
+-   "temperature" (°C - daily average temperature) as normally distributed with mean and variance equal 25.
+
+-   "weekend" representing Saturdays and Sundays in a month, i.e., as a binary variable with 1 for Saturday and Sunday, 0 otherwise.
+
+-   "sales"(\$ -- daily total sales) as 50 + 3\*temperature + 20 \* weekend + error, where error is normally distributed with zero mean and standard deviation equals 5.
+
+    ```{r}
+set.seed(123)
+    
+    n.obs <- 30
+    
+    ? rnorm
+    temperature <- rnorm(n.obs, mean = 25, sd = 5)
+    
+    days <- 1:n.obs
+    ? ifelse
+    weekend <- ifelse((days %% 7 == 6) | (days %% 7 == 0), 1, 0)
+    
+    error <- rnorm(n.obs, mean = 0, 5)
+    
+    sales <- 50 + 3*temperature + 20*weekend + error
+    ```
+
+2.  Perform a simple linear regression to examine the relationship between temperature and ice cream sales.
+
+    ```{r}
+
+    ```
+
+3.  Interpret carefully both the coefficients.
+
+    ```{r}
+
+    ```
+
+4.  Is the coefficient of temperature statistically significant?
+
+5.  Do you believe that these results are meaningful without considering the variable "weekend"? Comment on this.
+
+6. Are there outliers?
+
+IN THE NEXT LECTURE...
+7.  Perform a multiple linear regression by including the variable "weekend".
+
+```{r}
+
+```
+
+8.  Interpret the coefficient and highlight the differences with the previous analysis.
+
+```{r}
+
+```

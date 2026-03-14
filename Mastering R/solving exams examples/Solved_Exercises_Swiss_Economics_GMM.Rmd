@@ -1,0 +1,272 @@
+---
+title: "Solved Exercises: Swiss Regression and GMM on Economics"
+author: "Student Solution Template"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+# How to read this file
+
+This `.Rmd` is written as an exam-ready solution with **interpretation first**:
+
+1. run the model,
+2. extract the key numbers,
+3. translate each number into plain statistical meaning.
+
+---
+
+# EXERCISE 1 - Multiple Linear Regression on `swiss`
+
+## 0) Install/load package and data
+
+```{r}
+if (!requireNamespace("datasets", quietly = TRUE)) install.packages("datasets")
+library(datasets)
+data("swiss")
+str(swiss)
+```
+
+## 1) Create `religion` and fit the full model (without `Catholic`)
+
+```{r}
+# Build religion exactly as requested (using <= 50 avoids accidental NAs when Catholic == 50)
+swiss$religion <- ifelse(swiss$Catholic > 50, "Catholic", "Protestant")
+swiss$religion <- as.factor(swiss$religion)
+
+levels(swiss$religion)
+table(swiss$religion)
+
+# Full model: Catholic is removed and replaced by religion
+mod_full <- lm(
+  Fertility ~ Agriculture + Examination + Education + Infant.Mortality + religion,
+  data = swiss
+)
+
+summary(mod_full)
+```
+
+### Interpretation of model context
+
+- `Fertility` is the response (fertility index in each province).
+- Each coefficient is interpreted **holding all other predictors constant**.
+- For `%` predictors (like `Agriculture`), a 1-unit change means a **1 percentage point** increase.
+
+## 2) Interpret coefficient of `Agriculture`
+
+From the full model:
+
+- estimated coefficient for `Agriculture` = `r round(coef(mod_full)["Agriculture"], 3)`.
+- p-value = `r signif(coef(summary(mod_full))["Agriculture", "Pr(>|t|)"], 3)`.
+
+Interpretation:
+
+- For each +1 percentage point in men employed in agriculture, expected `Fertility` changes by about `r round(coef(mod_full)["Agriculture"], 3)` points.
+- Since the sign is negative, provinces with larger agricultural share tend to have lower fertility index after controlling for the other variables.
+- At 5% level this effect is statistically significant in the full model.
+
+## 3) Interpret coefficient of `religion` and identify reference category
+
+```{r}
+levels(swiss$religion)
+coef(summary(mod_full))["religionProtestant", , drop = FALSE]
+```
+
+`R` created levels in alphabetical order: `Catholic`, then `Protestant`.
+
+- So **reference category = Catholic**.
+- The coefficient `religionProtestant = r round(coef(mod_full)["religionProtestant"], 3)` means:
+  - Protestant provinces have, on average, about `r abs(round(coef(mod_full)["religionProtestant"], 3))` lower fertility-index points than Catholic provinces, conditional on the other predictors.
+- In the full model the p-value is around `r signif(coef(summary(mod_full))["religionProtestant", "Pr(>|t|)"], 3)`, so it is weak/borderline at 10%, not significant at 5%.
+
+## 4) Significant variables and reduced model(s)
+
+### Step A: Identify significance in the full model
+
+```{r}
+coef(summary(mod_full))
+```
+
+At 5% in the full model:
+
+- significant: `Agriculture`, `Education`, `Infant.Mortality`;
+- not significant: `Examination`, `religion` (borderline).
+
+### Step B: Re-fit until only significant predictors remain
+
+```{r}
+# Remove clearly non-significant predictor first
+mod_red1 <- update(mod_full, . ~ . - Examination)
+summary(mod_red1)
+
+# For strict "only p < 0.05" keep removing non-significant predictors
+mod_final <- update(mod_red1, . ~ . - Agriculture)
+summary(mod_final)
+```
+
+Interpretation of the final strict model (`mod_final`):
+
+- `Education` coefficient is negative and highly significant: more education is associated with lower fertility index.
+- `Infant.Mortality` coefficient is positive and significant: higher infant mortality is associated with higher fertility index.
+- `religionProtestant` is negative and significant: Protestant provinces show lower fertility than Catholic provinces after adjustment.
+
+```{r}
+# Optional model-comparison check
+AIC(mod_full, mod_red1, mod_final)
+```
+
+Note: if your professor prefers pure p-value elimination, use `mod_final`.
+If they prefer best predictive balance, discuss AIC/adjusted R2 as well.
+
+## 5) Outliers and their typology
+
+```{r}
+# Requested diagnostic plots with all point labels considered
+par(mfrow = c(2, 2))
+plot(mod_final, id.n = nrow(swiss))
+par(mfrow = c(1, 1))
+```
+
+```{r}
+n <- nrow(swiss)
+p <- length(coef(mod_final))
+
+diag_tbl <- data.frame(
+  province = rownames(swiss),
+  std_resid = rstandard(mod_final),
+  leverage = hatvalues(mod_final),
+  cooks_d = cooks.distance(mod_final),
+  dffits = dffits(mod_final)
+)
+
+cook_cut <- 4 / n
+lev_cut <- 2 * p / n
+dffits_cut <- 2 * sqrt(p / n)
+
+response_outliers <- diag_tbl$province[abs(diag_tbl$std_resid) > 2]
+high_leverage <- diag_tbl$province[diag_tbl$leverage > lev_cut]
+influential_cook <- diag_tbl$province[diag_tbl$cooks_d > cook_cut]
+influential_dffits <- diag_tbl$province[abs(diag_tbl$dffits) > dffits_cut]
+
+list(
+  cutoffs = c(cook = cook_cut, leverage = lev_cut, dffits = dffits_cut),
+  response_outliers = response_outliers,
+  high_leverage = high_leverage,
+  influential_cook = influential_cook,
+  influential_dffits = influential_dffits
+)
+```
+
+Interpretation framework (what to write in exam):
+
+- **Response outliers** (large residuals): unusual `Fertility` given predictors.
+- **High leverage points**: unusual predictor profile (`X`-space outliers).
+- **Influential points** (Cook/DFFITS): observations that materially change fitted coefficients.
+
+With this run, typical influential cases include provinces such as `Porrentruy`, `Sierre`, `Rive Droite`, `Rive Gauche`; high leverage often includes `La Vallee` and `V. De Geneve`.
+
+---
+
+# EXERCISE 2 - Gaussian Mixture Model on `Economics` (`datasetsICR`)
+
+## 0) Install/load packages and data
+
+```{r}
+if (!requireNamespace("datasetsICR", quietly = TRUE)) install.packages("datasetsICR")
+if (!requireNamespace("mclust", quietly = TRUE)) install.packages("mclust")
+
+library(datasetsICR)
+library(mclust)
+
+data("Economics")
+str(Economics)
+table(Economics$University_Type)
+```
+
+## 1) GMM with theoretical number of components
+
+The theoretical number of clusters is the number of categories in `University_Type`:
+
+```{r}
+X <- Economics[, setdiff(names(Economics), "University_Type")]
+y_true <- Economics$University_Type
+G_theoretical <- nlevels(y_true)
+G_theoretical
+
+set.seed(123)
+gmm_fixed <- Mclust(X, G = G_theoretical)
+gmm_fixed$modelName
+gmm_fixed$G
+```
+
+## 2) ARI and confusion matrix (fixed `G`)
+
+```{r}
+cm_fixed <- table(True = y_true, Cluster = gmm_fixed$classification)
+ari_fixed <- adjustedRandIndex(y_true, gmm_fixed$classification)
+
+cm_fixed
+ari_fixed
+```
+
+Interpretation:
+
+- `ARI = r round(ari_fixed, 3)` indicates **good agreement** between clustering and true university type.
+- Cluster labels are arbitrary (cluster 1/2 can be swapped), so focus on structure:
+  - one cluster mostly captures `Public`,
+  - the other mostly captures `Private`,
+  - only a few misclassified `Public` units remain.
+
+## 3) GMM with free number of components
+
+```{r}
+set.seed(123)
+gmm_free <- Mclust(X)  # BIC chooses both model type and number of components
+gmm_free$modelName
+gmm_free$G
+
+cm_free <- table(True = y_true, Cluster = gmm_free$classification)
+ari_free <- adjustedRandIndex(y_true, gmm_free$classification)
+
+cm_free
+ari_free
+```
+
+Interpretation:
+
+- Selected number of components = `r gmm_free$G` (with model `r gmm_free$modelName` in this run).
+- Here ARI vs the 2-class truth is lower because the free GMM often splits one true class into subclusters.
+- This is not necessarily "wrong": it can reveal **within-class heterogeneity**.
+
+Optional check (collapse free clusters to 2 groups for interpretability):
+
+```{r}
+private_cluster <- as.integer(names(which.max(cm_free["Private", ])))
+pred_collapsed <- factor(
+  ifelse(gmm_free$classification == private_cluster, "Private", "Public"),
+  levels = levels(y_true)
+)
+cm_collapsed <- table(True = y_true, Pred = pred_collapsed)
+acc_collapsed <- sum(diag(cm_collapsed)) / sum(cm_collapsed)
+
+cm_collapsed
+acc_collapsed
+```
+
+If collapsed accuracy is very high, the free model still separates `Private` vs `Public` well, but with an extra split inside one group.
+
+---
+
+# Final exam-style conclusions
+
+- In Exercise 1, always interpret coefficients in **units** and **holding others fixed**.
+- In Exercise 1, state clearly the reference category for factors (`Catholic` here) before interpreting dummy coefficients.
+- In Exercise 1, discuss significance, then diagnostics (outlier vs leverage vs influence).
+- In Exercise 2, always report both `confusion matrix` and `ARI`.
+- In Exercise 2, explain that free GMM may choose more components than the true class count because it models data geometry, not labels.

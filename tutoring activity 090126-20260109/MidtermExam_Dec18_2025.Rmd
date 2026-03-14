@@ -1,0 +1,76 @@
+---
+title: "Midterm AFoS a.a. 2025/2026"
+author: "NAME AND SURNAME"
+date: "Thursday, December 18, 2025"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Midterm AFoS
+
+### Thursday, December 18, 2025
+
+------------------------------------------------------------------------
+
+##### YOU WILL FIND THE INSTRUCTIONS FOR THE R PART OF THE EXAM BELOW. 
+##### **READ THE INSTRUCTIONS CAREFULLY** AND REMEMBER TO SAVE AND UPLOAD YOUR .Rmd, .HTML and Workspace ON "ESAMIONLINE".
+
+-1. Rename the file with your family name (in the "Author" space).
+
+0.  Upload the data set from "DataMidterm_Dec2025.RData" by simply clicking on it.
+
+*Data set description*: these data come from the last survey made by *Il Sole24Ore* on *Quality of life of Young People*. 
+                        You can find the variables description in the variable names. 
+
+1.  Analyze the data set in terms of correlation using the following command (to complete). Comment the correlation matrix considering that you will then perform a factor analysis.
+
+*ATTENTION:* remember to install the required package if necessary.  
+
+```{r}
+library(corrplot)
+corrplot(TO_COMPLETE, method = "color", number.digits = 2, number.cex = 0.8, tl.cex = 0.8,
+         addCoef.col = "black", tl.col = "black", tl.srt = 45, is.corr = T)
+```
+
+2.  Select the number of factors by explaining your choice.
+
+```{r}
+
+```
+
+3. Fit a Factor Analysis model on the correlation matrix of the data by using the number of factors chosen in the previous point without any rotation (complete the following command).
+
+*ATTENTION:* remember to upload the package "psych", and install it if necessary.  
+
+```{r}
+fa.data <- fa(TO_COMPLETE, nfactors = TO_COMPLETE, n.obs = TO_COMPLETE, covar = TO_COMPLETE, rotate = TO_COMPLETE, fm = "mle")
+```
+
+4.  Assign each variable to only one factor and comment on the results. Interpret the factors and assess their coherence, explaining the reasoning behind your response.
+
+**Suggestion**: you can complete the following code for assigning each variable to a factor (pay attention to the rule of thumb!)
+and/or also use the function "fa.diagram".
+
+```{r}
+vc <- max.col(TO_COMPLETE)
+load.disj <- fa.data$loadings[1:ncol(data), 1:N_OF_FACTORS] * (col(fa.data$loadings) == vc)
+load.disj
+```
+
+5.  What happens if we use a rotation approach like varimax (without changing the number of factors)? Comment on the results, by focusing on the structure of the factors and their potential interpretation.
+
+```{r}
+
+```
+
+6. Which is the variance explained by the factors in the two models? Comment on them and compare them by explaining why you can expect this result.
+
+```{r}
+
+```

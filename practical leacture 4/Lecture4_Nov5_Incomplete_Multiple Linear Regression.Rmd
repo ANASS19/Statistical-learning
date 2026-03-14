@@ -1,0 +1,203 @@
+---
+title: "Advanced Foundations of Statistics for AI - Lecture 4"
+author: "Giorgia Zaccaria"
+date: "November 5, 2025"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Practical lectures
+
+### Lecture 5
+
+### Wednesday, November 5, 2025
+
+### Giorgia Zaccaria [giorgia.zaccaria\@unimib.it](mailto:giorgia.zaccaria@unimib.it){.email}
+
+------------------------------------------------------------------------
+
+# Lecture Overview
+
+1.  Multiple Linear Regression: potential problems
+2.  Multiple Linear Regression: beyond linearity
+3.  Additional exercises on simple and multiple linear regression models
+
+------------------------------------------------------------------------
+
+#### 1. Multiple Linear Regression: potential problems
+
+------------------------------------------------------------------------
+
+#### Exercise 1 (...to be continued from the previous lecture)
+
+0.  Consider the data set "Automobiles" used in the previous lecture and run the multiple linear regression where the predictors are the variables "horsepower", "highway-mpg", "length", "stroke", "fuel-type" and "price", and where only the statistically significant predictors are considered.
+
+    ```{r}
+    # UPLOAD THE DATA SET
+    data <- Automobiles[, which(colnames(Automobiles) %in% c("horsepower", "highway-mpg", "length", "stroke", "fuel-type", "price"))]
+
+    data.compl <- na.omit(data)
+    reg.mult <- lm(price ~ ., data = data.compl)
+    reg.mult2 <- lm(price ~ `fuel-type` + length + horsepower, data = data.compl)
+    ```
+
+1.  Potential problems: assess the linearity of the response-predictor relationship.
+
+    ```{r}
+    ? plot.lm
+    plot(reg.mult2, which = 1)
+    ```
+
+2.  Potential problems: assess the correlation of the error term and the normality assumption.
+
+    ```{r}
+    ? residuals
+    plot(seq(1, nrow(data.compl)), residuals(reg.mult2), xlab = "Observations", ylab = "Residuals", pch = 20, type = "b")
+    
+    plot(reg.mult2, which = 2, id.n = nrow(data.compl))
+    ```
+
+3.  Potential problems: is the homoschedasticity assumption of the error variance satisfied?
+
+    ```{r}
+    plot(reg.mult2, which = 1, id.n = nrow(data.compl))
+    ```
+
+4.  Recalling outliers...which units have the highest Cook's distance?
+
+    ```{r}
+    plot(reg.mult2, which = 5, id.n = nrow(data.compl))
+    plot(reg.mult2, which = 4, id.n = nrow(data.compl))
+    ```
+
+#### 2. Multiple Linear Regression: beyond linearity
+
+------------------------------------------------------------------------
+
+#### Exercise 2
+
+1.  With respect to the previous exercise, consider the data representation restricted to the variables "price", "horsepower", "length".
+
+    ```{r}
+
+    ```
+
+2.  Consider a polynomial regression if necessary and comment the result.
+
+    ```{r}
+
+    ```
+
+    ```{r}
+
+    ```
+
+#### 3.  Additional exercises on simple and multiple linear regression models
+
+------------------------------------------------------------------------
+
+#### Exercise 3
+
+0.  Upload the file "data_lecture4_2025.RData" by simply clicking on it.
+
+You will find there the data frame "data.reg", which is an artificially created subset of the "tonedata" dataset in the R package "mixtools".
+
+    See first the original data.
+
+    ```{r}
+
+    ```
+
+Then the subset created artificially.
+
+    ```{r}
+
+    ```
+
+1.  Fit a linear regression model to this data set to study the influence of the stretching ratio on the ratio of the adjusted tone to the fundamental.
+
+    ```{r}
+
+    ```
+
+2.  Which is the effect of the stretching ratio on the ratio of the adjusted tone to the fundamental? Interpret the regression coefficient and motivate whether it is statistically significant.
+
+    ```{r}
+
+    ```
+
+3.  Plot the regression line over the scatterplot.
+
+    ```{r}
+
+    ```
+
+4.  Looking at the scatterplot, do you think there are outliers? If yes, of which kind? Motivate your response.
+
+    ```{r}
+
+    ```
+
+5.  Remove the outliers and re-run the regression model.
+
+    ```{r}
+
+    ```
+
+#### Exercise 4
+
+0.  Install and upload the library("datasets"). Then, load the data set called "swiss".
+
+    ```{r}
+
+    ```
+
+1.  Create a new variable, called "religion", which codes as "Catholic" provinces with the percentage of Catholic $\geq 50$, and as "Protestant" those with the percentage of Catholic $< 50$.
+
+    ```{r}
+
+    ```
+
+2.  Fit a multiple linear regression model to the data set by removing the variable "Catholic" to study the influence of specific factors on the variable "Fertility".
+
+    ```{r}
+
+    ```
+
+3.  Interpret the regression coefficient of "Education".
+
+    ```{r}
+
+    ```
+
+4.  Interpret the regression coefficient of the predictor "religion".
+
+    ```{r}
+
+    ```
+
+5.  Which are the statistically significant variables and why? Comment the results.
+
+6.  Re-run the model until you obtain only statistically significant predictors.
+
+    ```{r}
+
+    ```
+
+7.  Comment the models' fit.
+
+    ```{r}
+
+    ```
+
+8.  Comment all the plots related to the last regression model computed.
+
+    ```{r}
+
+    ```

@@ -1,0 +1,96 @@
+---
+title: "Exam AFoS - February Session a.a. 2025/2026"
+author: "NAME AND SURNAME"
+date: "Tuesday, February 10, 2026"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Exam AFoS - February Session
+
+### Tuesday, February 10, 2026
+
+------------------------------------------------------------------------
+
+##### YOU WILL FIND THE INSTRUCTIONS FOR THE R PART OF THE EXAM BELOW. 
+##### **READ THE INSTRUCTIONS CAREFULLY** AND REMEMBER TO SAVE AND UPLOAD YOUR .Rmd, .HTML and Workspace ON "ESAMIONLINE".
+
+-1. Rename the file with your family name (in the "Author" space).
+
+0.  Upload the data set from "DataExam_Feb2026.RData" by simply clicking on it.
+
+The data set consists of records of 500 male patients (subset of the original one) with coronary heart disease collected from the Framingham heart study. The variables are the following:
+1. Y: response indicator (binary variable 0 "no", 1 "yes") of first evidence of CHD status of patient.
+2. z1: rerum cholesterol level of patient (continuous).
+3. z2: age of patient (continuous).
+4. z3: smoking indicator - whether the patient smokes (binary variable: 0 "no", 1 "yes").
+5. w1: systolic blood pressure (SBP) of patien (continuous).
+
+## Exercise 1
+
+1.  Implement a logistic regression model to study the relationship between the evidence of CHD status of patient and the other variables.
+**ATTENTION:** use the function "glm" by properly selecting the input.
+
+```{r}
+
+```
+
+2.  Which is the effect of smoking rather than non-smoking on the evidence of CHD status? Remember that z3 is a binary variable (categorical with two categories), as well as the response variable.
+
+```{r}
+
+```
+
+3. Which predictors are statistically significant? Comment on this and re-run the model only with significant predictors.
+
+```{r}
+
+```
+
+4. Analyse the prediction of the model by building a new variable called "CHD.pred” that, for each observation, is equal to “yes” if the predicted probability of having CHD status is > 0.3, “no” otherwise. Compare the predicted answer for the CHD status in each patient with the observed one though the confusion matrix.
+
+How many errors/misclassifications occur by estimating the evidence of CHD status according to the fitted model? Comment on this.
+
+```{r}
+
+```
+
+5. Re-run the model by splitting the data into training and test sets, implementing the model on the training set and the predictions on the test set (use the last model). Which is the test error?
+**ATTENTION:** use the function "sample" to split the data into training and test sets.
+
+```{r}
+
+```
+
+## Exercise 2
+
+0. Use the same data set of the previous exercise.
+
+1. Run a Gaussian Mixture Model WITHOUT considering the response variable of the previous exercise nor any other categorical variables. Use "Y" as the theoretical classification vector and set the number of clusters accordingly.
+
+**ATTENTION:** use the function "Mclust" from the package "mclust". Install it if necessary.
+
+```{r}
+
+```
+
+2.  Build the confusion matrix and evaluate the misclassification error (comment on this).
+
+```{r}
+
+```
+
+3. What is the number of clusters $G$ that the model chooses if you let $G$ free to vary? Which is the configuration of the estimated clusters? See the confusion matrix and comment on it. 
+
+```{r}
+
+```
+
+4. What conclusions can you draw from this data set? Do you believe that it contains underlying clusters? If yes, are these clusters clearly distinguishable?
+

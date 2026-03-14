@@ -1,0 +1,154 @@
+---
+title: "Exam AFoS - Janaury Session a.a. 2025/2026"
+author: "NAME AND SURNAME"
+date: "Monday, January 12, 2026"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Exam AFoS - Janaury Session
+
+### Monday, January 12, 2026
+
+------------------------------------------------------------------------
+
+##### YOU WILL FIND THE INSTRUCTIONS FOR THE R PART OF THE EXAM BELOW. 
+##### **READ THE INSTRUCTIONS CAREFULLY** AND REMEMBER TO SAVE AND UPLOAD YOUR .Rmd, .HTML and Workspace ON "ESAMIONLINE".
+
+-1. Rename the file with your family name (in the "Author" space).
+
+0.  Upload the data set from "DataExam_Jan2026.RData" by simply clicking on it.
+
+The data set called "abalone.red" is a subset of the original data set "abalone" from UCI repository, which is useful to predict the age of abalone from physical measurements. The variables are the following.
+
+1. life_stage: categorical variable with two levels (I = Infant, A = Adult)
+2. length: continuous variable, the longest shell in mm
+3. diameter: continuous variable,	perpendicular to length	in mm
+4. height: continuous variable, with meat in shell in mm
+5. whole_weight: continuous variable, whole abalone	in grams
+6. shucked_weight: continuous variable, weight of meat in grams
+7. viscera_weight: continuous variable, gut weight (after bleeding) in grams	
+8. shell_weight: continuous variable,	after being dried	in grams
+9. rings: continuous variable, age in years
+
+## Exercise 1
+
+1. Run a multiple linear regression model to predict the age of abalones WITHOUT including the variable "life_stage" as a predictor.
+
+```{r}
+
+```
+
+2. Which are the statistically significant predictors? Comment on the results and fit a multiple linear regression considering only the statistically significant predictors.
+
+```{r}
+
+```
+
+3. Comment the fit of the two models by comparing them.
+
+```{r}
+
+```
+
+4. Depending on the first letter of your SURNAME/FAMILY NAME, interpret the regression coefficient as follows:
+
+- surname with first letter from A to I, interpret the coefficient of the predictor "height".
+- surname with first letter from J to Z, interpret the coefficient of the predictor "viscera_weight".
+
+5. Are there outliers in the data? If so, which kind of outliers? Comment on this justifying your response.
+
+**SUGGESTION:** remember to use the input "id.n" to plot the point labels.
+
+```{r}
+
+```
+
+## Exercise 2
+
+0. Use the same data set of the previous exercise.
+
+1. Run a robust Gaussian Mixture Model WITHOUT considering the variable "life_stage". This represents our theoretical classification vector. Set the number of clusters accordingly and the proportion of outlying observations equal to $0.10$.
+
+**ATTENTION:** use the function "tclust" from the package "tclust". Install it if necessary.
+
+```{r}
+load("C:/Users/19991/Desktop/Statistics/Mastering R/Januray exam/DataExam_Jan2026.RData")
+
+install.packages("tclust")
+
+library(tclust)
+
+str(abalone.red)
+
+rob.gmm=tclust(x=abalone.red[,-1],k=2,alpha = 0.10)
+summary(rgm)
+
+```
+
+2.  Excluding the outliers, which is the misclassification rate? Compute the confusion matrix, and the misclassification rate accordingly. Is "life_stage" correctly recognized?
+
+```{r}
+table(Truee=abalone.red$life_stage,Estimated = rob.gmm$cluster)
+
+(71 + 77) / (nrow(abalone.red) - length(which(rob.gmm$cluster == 0))) * 100
+
+
+```
+```{r}
+prop.table(table(abalone.red$life_stage))
+
+```
+```{r}
+
+```
+
+3. Compare the theoretical cluster sizes obtained by the variable "life_stage" with those estimated by the model. 
+
+```{r}
+#absolute freq
+table(abalone.red$life_stage)
+table(rob.gmm$cluster)
+# relative freq
+table(abalone.red$life_stage)/595
+rob.gmm$weights
+```
+
+4. What changes increasing the proportion of outliers by $0.05$? Comment on the misclassifcations by comparing them with those of the previous model. What canges and why in your opinion?
+
+```{r}
+rob.gmm2 <- tclust(abalone.red[,-1],k=2,alpha = 0.05)
+table(Actual = abalone.red$life_stage,Predicted=rob.gmm2$cluster)
+(137+46)/(nrow(abalone.red)-length(which(rob.gmm2$cluster == 0)))*100
+```
+```{r}
+good <- rob.gmm2$cluster != 0
+good
+```
+
+
+```{r}
+tab <- table(
+  Actual = abalone.red$life_stage[good],
+  Predicted = rob.gmm2$cluster[good]
+)
+tab
+
+```
+
+
+```{r}
+accuracy <- sum(diag(tab)) / sum(tab) * 100
+accuracy
+
+```
+
+
+```{r}
+```

@@ -1,0 +1,20 @@
+# Ignore all files by default
+*
+
+# Keep folders so git can scan recursively
+!*/
+
+# Keep this file
+!.gitignore
+
+# Keep R code files
+!*.R
+!*.r
+!*.Rmd
+!*.rmd
+!*.Rnw
+!*.rnw
+!*.qmd
+!*.Rproj
+!*.Renviron
+!*.Rprofile

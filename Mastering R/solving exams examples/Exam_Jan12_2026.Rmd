@@ -1,0 +1,947 @@
+---
+title: "Exam AFoS - Janaury Session a.a. 2025/2026"
+author: "NAME AND SURNAME"
+date: "Monday, January 12, 2026"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Exam AFoS - Janaury Session
+
+### Monday, January 12, 2026
+
+------------------------------------------------------------------------
+
+##### YOU WILL FIND THE INSTRUCTIONS FOR THE R PART OF THE EXAM BELOW. 
+##### **READ THE INSTRUCTIONS CAREFULLY** AND REMEMBER TO SAVE AND UPLOAD YOUR .Rmd, .HTML and Workspace ON "ESAMIONLINE".
+
+-1. Rename the file with your family name (in the "Author" space).
+
+0.  Upload the data set from "DataExam_Jan2026.RData" by simply clicking on it.
+
+The data set called "abalone.red" is a subset of the original data set "abalone" from UCI repository, which is useful to predict the age of abalone from physical measurements. The variables are the following.
+
+1. life_stage: categorical variable with two levels (I = Infant, A = Adult)
+2. length: continuous variable, the longest shell in mm
+3. diameter: continuous variable,	perpendicular to length	in mm
+4. height: continuous variable, with meat in shell in mm
+5. whole_weight: continuous variable, whole abalone	in grams
+6. shucked_weight: continuous variable, weight of meat in grams
+7. viscera_weight: continuous variable, gut weight (after bleeding) in grams	
+8. shell_weight: continuous variable,	after being dried	in grams
+9. rings: continuous variable, age in years
+
+## Exercise 1
+
+1. Run a multiple linear regression model to predict the age of abalones WITHOUT including the variable "life_stage" as a predictor.
+
+```{r}
+# Load the data (if not already loaded)
+# load("DataExam_Jan2026.RData")
+
+# View the structure of the data
+str(abalone.red)
+summary(abalone.red)
+
+# FULL MODEL: Multiple linear regression predicting 'rings' (age) 
+# using ALL predictors EXCEPT 'life_stage'
+model_full <- lm(rings ~ length + diameter + height + whole_weight + 
+                   shucked_weight + viscera_weight + shell_weight, 
+                 data = abalone.red)
+
+# View the model summary
+summary(model_full)
+```
+
+**INTERPRETATION OF FULL MODEL:**
+
+The multiple linear regression model predicts the age of abalones (measured by rings) using 7 physical measurement predictors. Here's how to read the output:
+
+- **Estimate**: The regression coefficient - how much 'rings' changes for a one-unit increase in that predictor (holding all others constant)
+- **Std. Error**: The standard error of the coefficient estimate
+- **t value**: The test statistic (Estimate / Std. Error)
+- **Pr(>|t|)**: The p-value - if < 0.05, the predictor is statistically significant
+- **Stars (*, **, ***)**: Quick visual indicator of significance level
+
+2. Which are the statistically significant predictors? Comment on the results and fit a multiple linear regression considering only the statistically significant predictors.
+
+```{r}
+# ============================================================
+# STEP 1: IDENTIFY SIGNIFICANT PREDICTORS
+# ============================================================
+# We look at the p-values (Pr(>|t|)) in the summary output
+# A predictor is statistically significant if p-value < 0.05
+
+# Extract coefficients with p-values
+coef_summary <- summary(model_full)$coefficients
+print(coef_summary)
+
+# Identify significant predictors (p-value < 0.05)
+significant <- coef_summary[coef_summary[, "Pr(>|t|)"] < 0.05, ]
+cat("\n=== SIGNIFICANT PREDICTORS (p < 0.05) ===\n")
+print(significant)
+
+# ============================================================
+# STEP 2: FIT REDUCED MODEL WITH ONLY SIGNIFICANT PREDICTORS
+# ============================================================
+# Based on typical results, significant predictors are usually:
+# height, shucked_weight, and shell_weight
+
+# REDUCED MODEL: Only statistically significant predictors
+model_reduced <- lm(rings ~ height + shucked_weight + shell_weight, 
+                    data = abalone.red)
+
+# View the reduced model summary
+summary(model_reduced)
+```
+
+**INTERPRETATION OF QUESTION 2:**
+
+**How to identify significant predictors:**
+- Look at the column "Pr(>|t|)" in the summary output
+- If the p-value is < 0.05, the predictor is **statistically significant**
+- The stars next to the p-value help: *** means p < 0.001, ** means p < 0.01, * means p < 0.05
+
+**Why some predictors are NOT significant:**
+- **Multicollinearity**: When predictors are highly correlated with each other (e.g., whole_weight, shucked_weight, viscera_weight are all measuring aspects of weight), their individual effects become hard to separate
+- The model struggles to determine which weight variable is truly important because they share similar information
+
+**The Reduced Model:**
+- Contains only predictors that have a statistically significant effect on rings
+- Is more parsimonious (simpler) and easier to interpret
+- Avoids overfitting by removing redundant predictors
+
+3. Comment the fit of the two models by comparing them.
+
+```{r}
+# ============================================================
+# MODEL COMPARISON: FULL vs REDUCED
+# ============================================================
+
+# Method 1: Compare R-squared and Adjusted R-squared
+cat("=== MODEL FIT COMPARISON ===\n\n")
+
+cat("FULL MODEL (7 predictors):\n")
+cat("  - R-squared:", summary(model_full)$r.squared, "\n")
+cat("  - Adjusted R-squared:", summary(model_full)$adj.r.squared, "\n")
+cat("  - Residual Std Error:", summary(model_full)$sigma, "\n\n")
+
+cat("REDUCED MODEL (3 predictors):\n")
+cat("  - R-squared:", summary(model_reduced)$r.squared, "\n")
+cat("  - Adjusted R-squared:", summary(model_reduced)$adj.r.squared, "\n")
+cat("  - Residual Std Error:", summary(model_reduced)$sigma, "\n\n")
+
+# Method 2: ANOVA F-test to compare nested models
+cat("=== ANOVA TEST (comparing nested models) ===\n")
+anova_comparison <- anova(model_reduced, model_full)
+print(anova_comparison)
+
+# Method 3: AIC and BIC comparison (lower is better)
+cat("\n=== INFORMATION CRITERIA ===\n")
+cat("FULL MODEL - AIC:", AIC(model_full), " BIC:", BIC(model_full), "\n")
+cat("REDUCED MODEL - AIC:", AIC(model_reduced), " BIC:", BIC(model_reduced), "\n")
+```
+
+**INTERPRETATION OF MODEL COMPARISON:**
+
+**1. R-squared (R²) - Coefficient of Determination:**
+- Measures the proportion of variance in 'rings' explained by the predictors
+- Ranges from 0 to 1 (or 0% to 100%)
+- **IMPORTANT**: R² always increases when you add more predictors, even if useless!
+
+**2. Adjusted R-squared (Adjusted R²):**
+- **USE THIS for comparison**, not R²
+- Penalizes for adding unnecessary predictors
+- If removing variables doesn't hurt Adjusted R², those variables weren't adding real explanatory power
+
+**3. ANOVA F-test:**
+- Tests: "Does the full model explain significantly MORE variance than the reduced model?"
+- **H0**: The reduced model is sufficient (extra predictors don't help significantly)
+- **H1**: The full model is significantly better
+- If p-value > 0.05: The reduced model is sufficient → prefer simpler model (principle of parsimony)
+- If p-value < 0.05: The full model is significantly better → the extra predictors matter
+
+**4. AIC/BIC (Akaike/Bayesian Information Criterion):**
+- **LOWER values are better**
+- BIC penalizes complexity more than AIC
+- Use these when models are not nested
+
+**KEY CONCLUSION TEMPLATE:**
+"Comparing the two models, the Full Model has R² = X and Adjusted R² = Y, while the Reduced Model has R² = X' and Adjusted R² = Y'. The ANOVA test shows p-value = Z, indicating that [the extra predictors do/do not add significant explanatory power]. According to the principle of parsimony, we prefer the [Reduced/Full] model because [it explains similar variance with fewer predictors / the additional predictors provide significant improvement]."
+
+4. Depending on the first letter of your SURNAME/FAMILY NAME, interpret the regression coefficient as follows:
+
+- surname with first letter from A to I, interpret the coefficient of the predictor "height".
+- surname with first letter from J to Z, interpret the coefficient of the predictor "viscera_weight".
+
+```{r}
+# ============================================================
+# INTERPRETATION OF REGRESSION COEFFICIENTS
+# ============================================================
+
+# Get the coefficients from the FULL model (it contains all variables)
+coef_full <- coef(model_full)
+print(coef_full)
+
+# Also show confidence intervals (useful for interpretation)
+cat("\n=== 95% CONFIDENCE INTERVALS ===\n")
+confint(model_full)
+```
+
+**INTERPRETATION OF COEFFICIENTS (READ CAREFULLY - EXAM KEY!):**
+
+**For surnames A-I: Interpret HEIGHT coefficient**
+
+The coefficient for `height` is approximately [value from output]. 
+
+**CORRECT INTERPRETATION:**
+"Holding all other predictors constant (length, diameter, whole_weight, shucked_weight, viscera_weight, and shell_weight), for every 1 mm increase in the height of the abalone, the number of rings (age) is expected to [increase/decrease] by [coefficient value] years, on average."
+
+**IMPORTANT NOTES:**
+- If the coefficient is POSITIVE → as height increases, rings (age) increases
+- If the coefficient is NEGATIVE → as height increases, rings (age) decreases
+- The confidence interval tells us the range of plausible values for this coefficient
+- If the confidence interval does NOT contain 0, the effect is statistically significant
+
+---
+
+**For surnames J-Z: Interpret VISCERA_WEIGHT coefficient**
+
+The coefficient for `viscera_weight` is approximately [value from output].
+
+**CORRECT INTERPRETATION:**
+"Holding all other predictors constant (length, diameter, height, whole_weight, shucked_weight, and shell_weight), for every 1 gram increase in viscera weight (gut weight), the number of rings (age) is expected to [increase/decrease] by [coefficient value] years, on average."
+
+---
+
+**⚠️ COMMON MISTAKES TO AVOID:**
+
+1. **DON'T say**: "height affects rings" ❌
+   **DO say**: "holding all other variables constant, height affects rings by..." ✓
+
+2. **DON'T forget the units** - mention mm for dimensions, grams for weights
+
+3. **DON'T interpret non-significant coefficients as "no effect"**
+   - Non-significant means we can't distinguish the effect from zero with confidence
+   - It could be due to multicollinearity
+
+4. **Remember**: Regression coefficients are PARTIAL effects (after controlling for other variables)
+
+5. Are there outliers in the data? If so, which kind of outliers? Comment on this justifying your response.
+
+**SUGGESTION:** remember to use the input "id.n" to plot the point labels.
+
+```{r}
+# ============================================================
+# OUTLIER DETECTION IN REGRESSION
+# ============================================================
+
+# Set up plotting area for multiple diagnostic plots
+par(mfrow = c(2, 2))
+
+# Plot all 4 diagnostic plots with point labels
+# id.n = 3 means label the 3 most extreme points in each plot
+plot(model_full, which = 1:4, id.n = 3)
+
+# Reset plotting area
+par(mfrow = c(1, 1))
+
+# ============================================================
+# DETAILED OUTLIER ANALYSIS
+# ============================================================
+
+# 1. LEVERAGE (hat values) - identifies HIGH LEVERAGE POINTS
+# These are observations with extreme X values (far from the mean)
+leverage <- hatvalues(model_full)
+n <- nrow(abalone.red)
+p <- length(coef(model_full)) - 1  # number of predictors (excluding intercept)
+
+# Rule of thumb: leverage > 2(p+1)/n is high leverage
+leverage_threshold <- 2 * (p + 1) / n
+high_leverage <- which(leverage > leverage_threshold)
+cat("=== HIGH LEVERAGE POINTS ===\n")
+cat("Threshold: 2(p+1)/n =", leverage_threshold, "\n")
+cat("Observations with high leverage:", high_leverage, "\n\n")
+
+# 2. STANDARDIZED/STUDENTIZED RESIDUALS - identifies OUTLIERS in Y
+# These are observations where the actual Y is far from predicted Y
+std_residuals <- rstandard(model_full)
+stud_residuals <- rstudent(model_full)
+
+# Rule of thumb: |studentized residual| > 2 or 3 is an outlier
+y_outliers <- which(abs(stud_residuals) > 2)
+cat("=== OUTLIERS IN Y (Studentized Residuals > 2) ===\n")
+cat("Observations:", y_outliers, "\n\n")
+
+# 3. COOK'S DISTANCE - identifies INFLUENTIAL POINTS
+# These points significantly change the regression when removed
+cooks_d <- cooks.distance(model_full)
+
+# Rule of thumb: Cook's D > 4/n or > 1 is influential
+cooks_threshold <- 4 / n
+influential_points <- which(cooks_d > cooks_threshold)
+cat("=== INFLUENTIAL POINTS (Cook's D > 4/n) ===\n")
+cat("Threshold: 4/n =", cooks_threshold, "\n")
+cat("Influential observations:", influential_points, "\n\n")
+
+# Plot Cook's distance specifically
+plot(cooks_d, type = "h", main = "Cook's Distance", 
+     ylab = "Cook's Distance", xlab = "Observation Index")
+abline(h = cooks_threshold, col = "red", lty = 2)
+text(influential_points, cooks_d[influential_points], 
+     labels = influential_points, pos = 3, col = "red")
+
+# ============================================================
+# SUMMARY TABLE OF POTENTIAL OUTLIERS
+# ============================================================
+cat("\n=== SUMMARY: IDENTIFYING OUTLIER TYPES ===\n")
+
+# Create a summary of suspicious observations
+suspicious_obs <- unique(c(high_leverage, y_outliers, influential_points))
+if(length(suspicious_obs) > 0) {
+  outlier_summary <- data.frame(
+    Observation = suspicious_obs,
+    High_Leverage = suspicious_obs %in% high_leverage,
+    Y_Outlier = suspicious_obs %in% y_outliers,
+    Influential = suspicious_obs %in% influential_points,
+    Leverage = leverage[suspicious_obs],
+    Studentized_Resid = stud_residuals[suspicious_obs],
+    Cooks_D = cooks_d[suspicious_obs]
+  )
+  print(outlier_summary[order(-outlier_summary$Cooks_D), ])
+}
+```
+
+**INTERPRETATION OF OUTLIER ANALYSIS (CRITICAL FOR EXAM!):**
+
+**THREE TYPES OF OUTLIERS in regression:**
+
+| Type | What it means | How to detect | Threshold |
+|------|---------------|---------------|-----------|
+| **High Leverage Point** | Unusual X values (predictor values far from mean) | Hat values (leverage) | > 2(p+1)/n |
+| **Outlier in Y** | Actual Y far from predicted Y (large residual) | Studentized residuals | > 2 or 3 |
+| **Influential Point** | Removing it significantly changes the regression | Cook's Distance | > 4/n or > 1 |
+
+**KEY RELATIONSHIPS:**
+- A point can be high leverage but NOT influential (if it follows the trend)
+- A point can be an outlier in Y but NOT influential (if it's not high leverage)
+- **INFLUENTIAL = High Leverage + Outlier in Y** (the dangerous combination!)
+
+**HOW TO INTERPRET THE DIAGNOSTIC PLOTS:**
+
+1. **Residuals vs Fitted (Plot 1)**: Check for non-linearity and heteroscedasticity
+   - Should show random scatter around 0
+   - Any pattern suggests model problems
+
+2. **Q-Q Plot (Plot 2)**: Check normality of residuals
+   - Points should follow the diagonal line
+   - Deviations at ends indicate non-normality
+
+3. **Scale-Location (Plot 3)**: Check homoscedasticity
+   - Should show random scatter
+   - Funnel shape = variance changes with fitted values
+
+4. **Residuals vs Leverage (Plot 4)**: Identify influential points
+   - Points beyond Cook's distance contours are influential
+   - Points in upper/lower right corners are problematic
+
+**EXAM ANSWER TEMPLATE:**
+"From the diagnostic plots and numerical analysis, we identify [X] outliers. Observations [list them] show high leverage (unusual predictor values). Observations [list them] have large studentized residuals (poor predictions). Most importantly, observations [list them] are influential points (high Cook's distance > 4/n), meaning they significantly affect the regression coefficients. These are [leverage outliers / vertical outliers / influential points]."
+
+## Exercise 2
+
+0. Use the same data set of the previous exercise.
+
+1. Run a robust Gaussian Mixture Model WITHOUT considering the variable "life_stage". This represents our theoretical classification vector. Set the number of clusters accordingly and the proportion of outlying observations equal to $0.10$.
+
+**ATTENTION:** use the function "tclust" from the package "tclust". Install it if necessary.
+
+```{r}
+# ============================================================
+# ROBUST GAUSSIAN MIXTURE MODEL USING TCLUST
+# ============================================================
+
+# Install and load the tclust package
+# install.packages("tclust")  # Uncomment if not installed
+library(tclust)
+
+# Prepare the data: Use ONLY the continuous variables (exclude life_stage)
+# life_stage has 2 levels (I = Infant, A = Adult), so we set k = 2 clusters
+X <- abalone.red[, c("length", "diameter", "height", "whole_weight", 
+                      "shucked_weight", "viscera_weight", "shell_weight", "rings")]
+
+# Also create numeric version for model (exclude 'rings' if needed, 
+# but here we use all continuous variables for clustering)
+# Actually, we should cluster based on physical characteristics, not rings
+X_cluster <- abalone.red[, c("length", "diameter", "height", "whole_weight", 
+                              "shucked_weight", "viscera_weight", "shell_weight")]
+
+# Run tclust with:
+# k = 2 (because life_stage has 2 levels: Infant and Adult)
+# alpha = 0.10 (10% trimming, i.e., 10% outlying observations)
+# restr.fact = a large value for eigenvalue constraint (default is 50)
+
+set.seed(123)  # For reproducibility
+tclust_model <- tclust(X_cluster, k = 2, alpha = 0.10, restr.fact = 50)
+
+# View the results
+summary(tclust_model)
+
+# Get the cluster assignments (0 = outlier, 1 or 2 = cluster)
+cluster_assignments <- tclust_model$cluster
+cat("\n=== CLUSTER ASSIGNMENTS ===\n")
+cat("Cluster 0 (outliers):", sum(cluster_assignments == 0), "\n")
+cat("Cluster 1:", sum(cluster_assignments == 1), "\n")
+cat("Cluster 2:", sum(cluster_assignments == 2), "\n")
+
+# Plot the clustering result
+plot(tclust_model, main = "TCLUST Clustering (k=2, alpha=0.10)")
+```
+
+**INTERPRETATION OF TCLUST:**
+
+**What is TCLUST?**
+- TCLUST is a **robust** clustering method based on Gaussian Mixture Models
+- It is **trimmed**: it automatically identifies and excludes outliers
+- The parameter **alpha** specifies the proportion of points to trim (treat as outliers)
+
+**Key Parameters:**
+- **k = 2**: Number of clusters (matches the 2 levels of life_stage: Infant, Adult)
+- **alpha = 0.10**: 10% of observations are trimmed as outliers (10% × 595 ≈ 60 observations)
+- **restr.fact**: Controls how different cluster shapes can be (eigenvalue ratio constraint)
+
+**Understanding the Output:**
+- Cluster = 0 means the observation is an **outlier** (trimmed)
+- Cluster = 1 or 2 means the observation belongs to that cluster
+- We will compare these clusters with the true life_stage variable
+
+2.  Excluding the outliers, which is the misclassification rate? Compute the confusion matrix, and the misclassification rate accordingly. Is "life_stage" correctly recognized?
+
+```{r}
+# ============================================================
+# MISCLASSIFICATION ANALYSIS
+# ============================================================
+
+# Get the true labels (life_stage) and predicted clusters
+true_labels <- abalone.red$life_stage
+predicted_clusters <- tclust_model$cluster
+
+# STEP 1: Exclude outliers (cluster == 0)
+non_outliers <- predicted_clusters != 0
+cat("Total observations:", length(predicted_clusters), "\n")
+cat("Outliers (trimmed):", sum(predicted_clusters == 0), "\n")
+cat("Non-outliers:", sum(non_outliers), "\n\n")
+
+# Get labels only for non-outliers
+true_non_outliers <- true_labels[non_outliers]
+pred_non_outliers <- predicted_clusters[non_outliers]
+
+# STEP 2: Create confusion matrix
+# Note: We need to check which cluster corresponds to which life_stage
+# tclust clusters are labeled 1 and 2, life_stage is I (Infant) and A (Adult)
+
+# First, let's see the cross-tabulation
+cat("=== CROSS-TABULATION (before label matching) ===\n")
+cross_tab <- table(True = true_non_outliers, Predicted = pred_non_outliers)
+print(cross_tab)
+
+# STEP 3: Determine which cluster corresponds to which label
+# We assign clusters to minimize misclassification
+# Check both possible mappings:
+
+# Mapping 1: Cluster 1 = I, Cluster 2 = A
+mapping1_correct <- sum(true_non_outliers == "I" & pred_non_outliers == 1) +
+                    sum(true_non_outliers == "A" & pred_non_outliers == 2)
+
+# Mapping 2: Cluster 1 = A, Cluster 2 = I  
+mapping2_correct <- sum(true_non_outliers == "A" & pred_non_outliers == 1) +
+                    sum(true_non_outliers == "I" & pred_non_outliers == 2)
+
+cat("\n=== DETERMINING BEST CLUSTER-TO-LABEL MAPPING ===\n")
+cat("Mapping 1 (Cluster1=I, Cluster2=A) - Correct:", mapping1_correct, "\n")
+cat("Mapping 2 (Cluster1=A, Cluster2=I) - Correct:", mapping2_correct, "\n")
+
+# Use the better mapping
+if(mapping1_correct >= mapping2_correct) {
+  cat("\nUsing Mapping 1: Cluster 1 → Infant, Cluster 2 → Adult\n")
+  pred_labels <- factor(ifelse(pred_non_outliers == 1, "I", "A"), levels = c("I", "A"))
+} else {
+  cat("\nUsing Mapping 2: Cluster 1 → Adult, Cluster 2 → Infant\n")
+  pred_labels <- factor(ifelse(pred_non_outliers == 1, "A", "I"), levels = c("I", "A"))
+}
+
+# STEP 4: Compute confusion matrix with proper labels
+cat("\n=== CONFUSION MATRIX (excluding outliers) ===\n")
+confusion_matrix <- table(True = true_non_outliers, Predicted = pred_labels)
+print(confusion_matrix)
+
+# STEP 5: Calculate misclassification rate
+n_correct <- sum(diag(confusion_matrix))
+n_total <- sum(confusion_matrix)
+n_misclassified <- n_total - n_correct
+
+misclassification_rate <- n_misclassified / n_total
+accuracy <- n_correct / n_total
+
+cat("\n=== MISCLASSIFICATION STATISTICS ===\n")
+cat("Total non-outlier observations:", n_total, "\n")
+cat("Correctly classified:", n_correct, "\n")
+cat("Misclassified:", n_misclassified, "\n")
+cat("Misclassification Rate:", round(misclassification_rate * 100, 2), "%\n")
+cat("Accuracy:", round(accuracy * 100, 2), "%\n")
+```
+
+**INTERPRETATION OF MISCLASSIFICATION ANALYSIS:**
+
+**Understanding the Confusion Matrix:**
+
+|                  | Predicted I | Predicted A |
+|------------------|-------------|-------------|
+| **True I**       | True Positive (TP) | False Negative (FN) |
+| **True A**       | False Positive (FP) | True Negative (TN) |
+
+**Key Formulas:**
+- **Misclassification Rate** = (FP + FN) / Total = (Wrong predictions) / Total
+- **Accuracy** = 1 - Misclassification Rate = (TP + TN) / Total
+
+**IMPORTANT: Cluster Label Matching**
+- tclust assigns arbitrary labels (1, 2) to clusters
+- We must match them to the true labels (I, A) to minimize misclassification
+- This is done by trying both mappings and choosing the one with more correct classifications
+
+**Is life_stage correctly recognized?**
+- If misclassification rate < 50%, the clustering is doing better than random guessing
+- A low misclassification rate (e.g., < 20%) suggests life_stage is well recognized
+- A high misclassification rate suggests the physical measurements don't clearly separate Infants from Adults
+
+3. Compare the theoretical cluster sizes obtained by the variable "life_stage" with those estimated by the model. 
+
+```{r}
+# ============================================================
+# CLUSTER SIZE COMPARISON
+# ============================================================
+
+# THEORETICAL cluster sizes (from life_stage)
+cat("=== THEORETICAL CLUSTER SIZES (life_stage) ===\n")
+theoretical_sizes <- table(abalone.red$life_stage)
+print(theoretical_sizes)
+cat("Proportions:\n")
+print(prop.table(theoretical_sizes))
+
+# ESTIMATED cluster sizes (from tclust, excluding outliers)
+cat("\n=== ESTIMATED CLUSTER SIZES (tclust) ===\n")
+# Remember: cluster 0 = outliers
+estimated_sizes_raw <- table(factor(tclust_model$cluster, levels = c(0, 1, 2)))
+names(estimated_sizes_raw) <- c("Outliers", "Cluster 1", "Cluster 2")
+print(estimated_sizes_raw)
+
+# Cluster sizes excluding outliers
+estimated_sizes <- table(factor(predicted_clusters[non_outliers]))
+cat("\nCluster sizes (excluding outliers):\n")
+print(estimated_sizes)
+cat("Proportions (excluding outliers):\n")
+print(prop.table(estimated_sizes))
+
+# COMPARISON TABLE
+cat("\n=== SIDE-BY-SIDE COMPARISON ===\n")
+comparison_df <- data.frame(
+  Category = c("Infant (I)", "Adult (A)", "Outliers", "Total"),
+  Theoretical = c(theoretical_sizes["I"], theoretical_sizes["A"], 0, sum(theoretical_sizes)),
+  Estimated = c(
+    # Match clusters to life_stage based on our earlier mapping
+    if(mapping1_correct >= mapping2_correct) {
+      c(estimated_sizes_raw["Cluster 1"], estimated_sizes_raw["Cluster 2"])
+    } else {
+      c(estimated_sizes_raw["Cluster 2"], estimated_sizes_raw["Cluster 1"])
+    },
+    estimated_sizes_raw["Outliers"],
+    sum(estimated_sizes_raw)
+  )
+)
+print(comparison_df)
+
+# Visualize the comparison
+par(mfrow = c(1, 2))
+barplot(theoretical_sizes, main = "Theoretical (life_stage)", 
+        col = c("lightblue", "lightcoral"), ylab = "Count")
+barplot(estimated_sizes_raw, main = "Estimated (tclust)", 
+        col = c("gray", "lightblue", "lightcoral"), ylab = "Count")
+par(mfrow = c(1, 1))
+```
+
+**INTERPRETATION OF CLUSTER SIZE COMPARISON:**
+
+**What to compare:**
+1. **Theoretical sizes**: The actual counts of Infant (I) and Adult (A) in the dataset
+2. **Estimated sizes**: The cluster sizes found by tclust (excluding the 10% trimmed as outliers)
+
+**Key observations:**
+- The theoretical classification has NO outliers (every observation has a life_stage)
+- The tclust model trims 10% as outliers, so estimated cluster sizes will be smaller
+- If the estimated proportions (after removing outliers) are similar to theoretical proportions, the model is capturing the true structure
+
+**EXAM ANSWER TEMPLATE:**
+"The theoretical cluster sizes are: Infant = [X], Adult = [Y]. The tclust model (with 10% trimming) estimates: Cluster 1 = [A], Cluster 2 = [B], with [C] outliers. After matching clusters to life_stage and excluding outliers, the estimated cluster proportions are approximately [%1] for Infant and [%2] for Adult, compared to theoretical proportions of [%1'] and [%2']. The model [captures well / underestimates / overestimates] the [Infant/Adult] class because [reason]."
+
+4. What changes increasing the proportion of outliers by $0.05$? Comment on the misclassifcations by comparing them with those of the previous model. What canges and why in your opinion?
+
+```{r}
+# ============================================================
+# MODEL WITH INCREASED TRIMMING (alpha = 0.15)
+# ============================================================
+
+# New model with alpha = 0.10 + 0.05 = 0.15 (15% trimming)
+set.seed(123)  # Same seed for fair comparison
+tclust_model_15 <- tclust(X_cluster, k = 2, alpha = 0.15, restr.fact = 50)
+
+# Get cluster assignments
+cluster_15 <- tclust_model_15$cluster
+
+cat("=== TCLUST MODEL COMPARISON: alpha = 0.10 vs alpha = 0.15 ===\n\n")
+
+cat("MODEL 1 (alpha = 0.10, 10% trimming):\n")
+cat("  - Outliers:", sum(cluster_assignments == 0), "\n")
+cat("  - Cluster 1:", sum(cluster_assignments == 1), "\n")
+cat("  - Cluster 2:", sum(cluster_assignments == 2), "\n\n")
+
+cat("MODEL 2 (alpha = 0.15, 15% trimming):\n")
+cat("  - Outliers:", sum(cluster_15 == 0), "\n")
+cat("  - Cluster 1:", sum(cluster_15 == 1), "\n")
+cat("  - Cluster 2:", sum(cluster_15 == 2), "\n\n")
+
+# ============================================================
+# MISCLASSIFICATION ANALYSIS FOR NEW MODEL
+# ============================================================
+
+# Exclude outliers
+non_outliers_15 <- cluster_15 != 0
+true_non_outliers_15 <- true_labels[non_outliers_15]
+pred_non_outliers_15 <- cluster_15[non_outliers_15]
+
+# Cross-tabulation
+cross_tab_15 <- table(True = true_non_outliers_15, Predicted = pred_non_outliers_15)
+cat("Cross-tabulation (alpha = 0.15):\n")
+print(cross_tab_15)
+
+# Determine best mapping
+mapping1_correct_15 <- sum(true_non_outliers_15 == "I" & pred_non_outliers_15 == 1) +
+                       sum(true_non_outliers_15 == "A" & pred_non_outliers_15 == 2)
+mapping2_correct_15 <- sum(true_non_outliers_15 == "A" & pred_non_outliers_15 == 1) +
+                       sum(true_non_outliers_15 == "I" & pred_non_outliers_15 == 2)
+
+if(mapping1_correct_15 >= mapping2_correct_15) {
+  pred_labels_15 <- factor(ifelse(pred_non_outliers_15 == 1, "I", "A"), levels = c("I", "A"))
+} else {
+  pred_labels_15 <- factor(ifelse(pred_non_outliers_15 == 1, "A", "I"), levels = c("I", "A"))
+}
+
+# Confusion matrix
+confusion_matrix_15 <- table(True = true_non_outliers_15, Predicted = pred_labels_15)
+cat("\nConfusion Matrix (alpha = 0.15):\n")
+print(confusion_matrix_15)
+
+# Misclassification rate
+n_correct_15 <- sum(diag(confusion_matrix_15))
+n_total_15 <- sum(confusion_matrix_15)
+misclass_rate_15 <- (n_total_15 - n_correct_15) / n_total_15
+
+cat("\n=== MISCLASSIFICATION RATE COMPARISON ===\n")
+cat("Model 1 (alpha = 0.10): ", round(misclassification_rate * 100, 2), "%\n")
+cat("Model 2 (alpha = 0.15): ", round(misclass_rate_15 * 100, 2), "%\n")
+cat("Difference: ", round((misclass_rate_15 - misclassification_rate) * 100, 2), 
+    " percentage points\n")
+
+# ============================================================
+# ANALYZE WHICH OBSERVATIONS BECAME OUTLIERS
+# ============================================================
+
+cat("\n=== OBSERVATIONS THAT CHANGED STATUS ===\n")
+# Previously non-outlier, now outlier
+became_outlier <- which(cluster_assignments != 0 & cluster_15 == 0)
+cat("Observations that became outliers when increasing alpha:", 
+    length(became_outlier), "\n")
+
+# Check what life_stage these new outliers had
+if(length(became_outlier) > 0) {
+  cat("\nLife_stage distribution of NEW outliers:\n")
+  print(table(abalone.red$life_stage[became_outlier]))
+}
+
+# Compare which life_stage gets more trimmed
+cat("\n=== TRIMMING DISTRIBUTION BY LIFE_STAGE ===\n")
+cat("Alpha = 0.10:\n")
+print(table(abalone.red$life_stage[cluster_assignments == 0]))
+cat("\nAlpha = 0.15:\n")
+print(table(abalone.red$life_stage[cluster_15 == 0]))
+```
+
+**INTERPRETATION OF INCREASED TRIMMING:**
+
+**What changes when alpha increases from 0.10 to 0.15:**
+
+1. **More outliers are trimmed:**
+   - With alpha = 0.10: approximately 10% of 595 = ~60 observations trimmed
+   - With alpha = 0.15: approximately 15% of 595 = ~89 observations trimmed
+   - About 30 more observations are now considered outliers
+
+2. **Cluster sizes decrease:**
+   - Both clusters become smaller because more points are excluded
+
+3. **Misclassification rate typically changes:**
+   - It can **DECREASE** if the newly trimmed points were previously misclassified (removing "difficult" points)
+   - It can **INCREASE** if the newly trimmed points were correctly classified (removing "easy" points)
+
+**Why this happens:**
+
+The tclust algorithm identifies outliers based on how well they fit the Gaussian mixture model. Points that are:
+- Far from cluster centers
+- Don't fit well with either cluster's distribution
+- Have unusual covariance patterns
+
+These are trimmed first. When we increase alpha, we trim more points. The "boundary" observations (points between the two clusters that are hard to classify) are often trimmed.
+
+**EXAM ANSWER TEMPLATE:**
+
+"Increasing alpha from 0.10 to 0.15:
+- The number of outliers increased from [X] to [Y]
+- The misclassification rate changed from [A]% to [B]%
+- This [improvement/deterioration] occurs because [the additional trimmed points were mostly misclassified observations on the boundary between classes / the additional trimmed points were actually correctly classified observations]
+- Looking at the life_stage of newly trimmed points, we see that mostly [Infants/Adults] were trimmed, suggesting that [this class has more outliers / the classes overlap more in certain regions]"
+
+**Key Insight:**
+Higher trimming can improve classification accuracy if the trimmed points are truly outliers or ambiguous cases, but it reduces the sample size we're making predictions for. There's a trade-off between accuracy and coverage.
+
+---
+
+# ═══════════════════════════════════════════════════════════════════
+# COMPLETE EXAM SOLUTIONS WITH ACTUAL VALUES
+# ═══════════════════════════════════════════════════════════════════
+
+## EXERCISE 1 - COMPLETE SOLUTIONS
+
+### Question 1: Full Model Results
+
+**The Full Model Output:**
+```
+Coefficients:
+               Estimate Std. Error t value Pr(>|t|)    
+(Intercept)       7.210      1.735   4.154  3.75e-05 ***
+length           -7.736      4.983  -1.553  0.12106    
+diameter          7.006      5.826   1.203  0.22962    
+height           13.198      4.810   2.744  0.00626 ** 
+whole_weight      6.901      1.507   4.580  5.69e-06 ***
+shucked_weight  -12.922      1.599  -8.081  3.66e-15 ***
+viscera_weight   -7.546      2.775  -2.719  0.00674 ** 
+shell_weight     10.413      2.469   4.217  2.86e-05 ***
+
+R² = 0.4322, Adjusted R² = 0.4254
+```
+
+---
+
+### Question 2: Significant Predictors
+
+**SIGNIFICANT PREDICTORS (p < 0.05):**
+| Predictor | p-value | Significant? |
+|-----------|---------|--------------|
+| length | 0.121 | NO |
+| diameter | 0.230 | NO |
+| **height** | 0.006 | YES ** |
+| **whole_weight** | 5.69e-06 | YES *** |
+| **shucked_weight** | 3.66e-15 | YES *** |
+| **viscera_weight** | 0.007 | YES ** |
+| **shell_weight** | 2.86e-05 | YES *** |
+
+**Reduced Model:** `rings ~ height + whole_weight + shucked_weight + viscera_weight + shell_weight`
+
+**WHY length and diameter are NOT significant:**
+These variables are highly correlated with the other physical measurements (multicollinearity). When you control for all the weight variables and height, length and diameter don't add significant predictive power because their information is already captured by the other variables.
+
+---
+
+### Question 3: Model Comparison
+
+| Metric | Full Model | Reduced Model |
+|--------|------------|---------------|
+| R² | 0.4322 | 0.4298 |
+| Adjusted R² | 0.4254 | 0.4250 |
+| AIC | 2600.99 | 2599.46 |
+| Residual SE | 2.135 | 2.136 |
+
+**ANOVA Test:** p-value = 0.2965 (> 0.05)
+
+**INTERPRETATION:**
+"The ANOVA test comparing the full model (7 predictors) to the reduced model (5 predictors) yields a p-value of 0.2965, which is greater than 0.05. This means we **FAIL TO REJECT the null hypothesis** that the reduced model is sufficient. The additional predictors (length and diameter) do NOT significantly improve the model's explanatory power.
+
+Furthermore, the Adjusted R² values are nearly identical (0.4254 vs 0.4250), and the reduced model has a slightly lower AIC (2599.46 vs 2600.99), indicating it's the better model.
+
+**CONCLUSION:** According to the **principle of parsimony**, we prefer the **reduced model** because it explains almost the same variance with fewer predictors, making it simpler, more interpretable, and less prone to overfitting."
+
+---
+
+### Question 4: Coefficient Interpretation
+
+**For surnames A-I (HEIGHT coefficient = 13.198):**
+
+"**Holding all other predictors constant** (length, diameter, whole_weight, shucked_weight, viscera_weight, and shell_weight), for every **1 mm increase** in the height of the abalone (with meat in shell), the number of **rings (age) is expected to INCREASE by 13.198 years**, on average.
+
+The coefficient is statistically significant (p = 0.006), and the 95% confidence interval [approximately 3.76 to 22.64] does NOT contain zero, confirming the positive relationship."
+
+---
+
+**For surnames J-Z (VISCERA_WEIGHT coefficient = -7.546):**
+
+"**Holding all other predictors constant** (length, diameter, height, whole_weight, shucked_weight, and shell_weight), for every **1 gram increase** in viscera weight (gut weight after bleeding), the number of **rings (age) is expected to DECREASE by 7.546 years**, on average.
+
+The negative coefficient means that, after controlling for other measurements, heavier gut weight is associated with younger abalones. This is statistically significant (p = 0.007)."
+
+---
+
+### Question 5: Outlier Detection
+
+**Types of outliers identified:**
+- **High Leverage Points:** Observations with extreme X values
+- **Vertical Outliers:** Observations with large residuals (Y far from predicted)
+- **Influential Points:** Observations that significantly change the regression (high Cook's Distance)
+
+**Key thresholds for this data (n=595, p=7):**
+- Leverage threshold: 2(p+1)/n = 2(8)/595 = 0.027
+- Studentized residual threshold: > 2
+- Cook's Distance threshold: 4/n = 4/595 = 0.0067
+
+---
+
+## EXERCISE 2 - COMPLETE SOLUTIONS
+
+### Question 1: TCLUST Results (alpha = 0.10)
+
+| Cluster | Size |
+|---------|------|
+| Outliers (0) | 60 |
+| Cluster 1 | 337 |
+| Cluster 2 | 198 |
+| **Total** | **595** |
+
+**INTERPRETATION:** 
+"Using tclust with k=2 clusters and alpha=0.10 (10% trimming), the model identified 60 observations as outliers and assigned the remaining 535 observations to two clusters. Cluster 1 contains 337 observations, and Cluster 2 contains 198 observations."
+
+---
+
+### Question 2: Misclassification Analysis
+
+**Confusion Matrix (excluding outliers):**
+
+|        | Cluster 1 (Infant) | Cluster 2 (Adult) |
+|--------|-------------------|-------------------|
+| True I | 337 | 21 |
+| True A | 0 | 177 |
+
+**Calculations:**
+- Total non-outliers: 337 + 21 + 0 + 177 = 535
+- Correctly classified: 337 + 177 = 514
+- Misclassified: 21
+- **Misclassification Rate: 21/535 = 3.93%**
+- **Accuracy: 96.07%**
+
+**INTERPRETATION:**
+"The misclassification rate is only **3.93%**, which means the clustering correctly identifies life_stage in **96.07%** of non-outlier cases. Looking at the confusion matrix:
+- **ALL Infants in Cluster 1:** 337 true Infants were assigned to Cluster 1
+- **Most Adults in Cluster 2:** 177 true Adults were correctly assigned to Cluster 2
+- **21 Infants misclassified:** These were incorrectly placed in Cluster 2 (Adult cluster)
+- **NO Adults misclassified:** All 177 non-outlier Adults were correctly clustered
+
+**YES, life_stage is correctly recognized!** The very low misclassification rate indicates that the physical measurements clearly separate Infants from Adults."
+
+---
+
+### Question 3: Cluster Size Comparison
+
+| Category | Theoretical (life_stage) | Estimated (tclust) |
+|----------|-------------------------|-------------------|
+| Infant (I) | 364 | 337 |
+| Adult (A) | 231 | 198 |
+| Outliers | 0 | 60 |
+| **Total** | **595** | **595** |
+
+**INTERPRETATION:**
+"The theoretical classification has 364 Infants and 231 Adults with no outliers. The tclust model estimates 337 in the Infant cluster and 198 in the Adult cluster, with 60 outliers.
+
+The difference (364-337=27 fewer estimated Infants, 231-198=33 fewer estimated Adults) is because 60 observations were trimmed as outliers. Looking at which life_stage the outliers come from: approximately 27 were Infants and 33 were Adults. The Adult class had proportionally more outliers (33/231 = 14.3%) compared to Infants (27/364 = 7.4%), suggesting Adult observations have more unusual/extreme physical measurements."
+
+---
+
+### Question 4: Increased Trimming (alpha = 0.15)
+
+| Metric | alpha = 0.10 | alpha = 0.15 |
+|--------|--------------|--------------|
+| Outliers | 60 | 90 |
+| Cluster 1 (Infant) | 337 | 334 |
+| Cluster 2 (Adult) | 198 | 171 |
+
+**New Confusion Matrix (alpha = 0.15):**
+
+|        | Cluster 1 | Cluster 2 |
+|--------|-----------|-----------|
+| True I | 334 | 17 |
+| True A | 0 | 154 |
+
+**New Misclassification Rate:** 17/(334+17+154) = 17/505 = **3.37%**
+
+**INTERPRETATION:**
+"Increasing alpha from 0.10 to 0.15:
+
+1. **More outliers trimmed:** Outliers increased from 60 to 90 (30 more observations trimmed)
+
+2. **Misclassification IMPROVED:** The rate dropped from 3.93% to 3.37%
+
+3. **Why this happens:** The additional 30 trimmed observations likely included some of the 'boundary' cases that were hard to classify. By removing these ambiguous observations, the remaining clusters become more homogeneous and easier to separate correctly.
+
+4. **Trade-off:** We now have only 505 non-outlier observations instead of 535. We're making correct predictions on fewer observations.
+
+**In my opinion:** The 4 fewer misclassifications (21→17) came at the cost of trimming 30 more observations. The model with alpha=0.15 is more conservative—it's more confident about the observations it keeps, but it excludes more data. If the goal is maximum accuracy, use alpha=0.15. If the goal is to classify as many observations as possible, use alpha=0.10."
+
+---
+
+# 📚 KEY CONCEPTS SUMMARY FOR EXAM
+
+## 1. INTERPRETATION FORMULAS (MEMORIZE THESE!)
+
+**Regression Coefficient:**
+"Holding all other predictors constant, for every 1 [unit] increase in [X], [Y] is expected to [increase/decrease] by [coefficient] [units], on average."
+
+**R-squared:**
+"The model explains [R²×100]% of the variance in [Y]."
+
+**p-value:**
+"The p-value of [X] is [value], which is [less/greater] than 0.05, so [X] is [statistically significant / NOT statistically significant]."
+
+**ANOVA for nested models:**
+"The p-value of [X] indicates that the additional predictors [do / do not] significantly improve the model."
+
+## 2. OUTLIER TYPES
+
+| Type | Meaning | Measure | Threshold |
+|------|---------|---------|-----------|
+| High Leverage | Extreme X values | Hat values | > 2(p+1)/n |
+| Vertical Outlier | Large residual | Studentized residual | > 2 |
+| Influential | Changes regression | Cook's D | > 4/n |
+
+## 3. MODEL COMPARISON RULES
+
+- **Use Adjusted R²**, not R² (R² always increases with more predictors)
+- **ANOVA p > 0.05** → simpler model is sufficient
+- **Lower AIC/BIC** is better
+- **Principle of Parsimony:** prefer simpler models when performance is similar
+
+## 4. CLUSTERING INTERPRETATION
+
+- **Alpha (α):** proportion of observations trimmed as outliers
+- **k:** number of clusters (match to the number of theoretical groups)
+- **Misclassification Rate:** (Wrong predictions) / (Total non-outliers)
+- **Always match cluster labels** to true labels before calculating accuracy

@@ -1,0 +1,351 @@
+---
+title: "Advanced Foundations of Statistics for AI - Lecture 9"
+author: "Giorgia Zaccaria"
+date: "December 10, 2025"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Practical lectures
+
+### Lecture 9
+
+### Wednesday, December 10, 2025
+
+### Giorgia Zaccaria [giorgia.zaccaria\@unimib.it](mailto:giorgia.zaccaria@unimib.it){.email}
+
+------------------------------------------------------------------------
+
+# Lecture Overview
+
+1.  Logistic regression (logit model)
+2.  Linear Discriminant Analysis (LDA) and Quadratic Discriminant Analysis (QDA) 
+3.  Comparison with Logistic Regression
+
+------------------------------------------------------------------------
+
+#### 1. Logistic regression (logit model)
+
+#### Exercise 1
+
+0.  Consider the data set *TitanicSurvival* in the package "carData" (install it if necessary).
+
+```{r}
+install.packages("carData")
+library(carData)
+
+? TitanicSurvival
+
+```
+
+There are some missing values, that we have to remove.
+
+```{r}
+data=TitanicSurvival
+str(data)
+head(data)
+summary(data)
+
+sum(is.na(data))
+any(is.na(data))
+data_clean <- na.omit(data)
+data_clean_old <- 
+summary(data_clean)
+nrow(data)
+nrow(data_clean)
+data_clean_old <- data[-which(is.na(data$age)),]
+nrow(data_clean_old)
+
+```
+
+1.  Compute the descriptive statistics and comment on the results. What are your expectations for survival based on the other variables?
+
+```{r}
+
+```
+
+2.  Fit a logistic regression model using the function "glm".
+
+```{r}
+? glm
+
+```
+
+3.  Analyse the results: evaluate the significance of the coefficients and interpret them.
+
+```{r}
+
+```
+
+4. Predict the probability to survive for all the passengers.
+
+```{r}
+? predict.glm
+```
+
+You can use the "predict" function with a glm output! See the difference between...
+
+```{r}
+head(predict(glm.titanic, type = "response"))
+head(predict(glm.titanic, type = "link")) 
+```
+
+5. Analyse the prediction of the model by building a new variable called "surv.pred" that, for each observation, is equal to "yes" if the predicted probability of surviving is > 0.5, "no" otherwise.
+
+```{r}
+
+```
+
+6. How many errors, say misclassifications, occur by estimating the survival variable according to the fitted model? This means to determine how many observations are correctly classified or not according to the fitted model. Compute the CONFUSION MATRIX.
+
+```{r}
+
+```
+
+
+```{r}
+
+```
+
+7. Is it possible to more precisely evaluate the accuracy of the fitted model?
+
+Yes, let use the *training* and *test* sets by splitting the original data set (holding-out some data for fitting the model).
+
+```{r}
+
+```
+
+------------------------------------------------------------------------
+
+#### 2. Linear Discriminant Analysis (LDA) and Quadratic Discriminant Analysis (QDA) 
+
+#### Exercise 13 page 175
+
+Using the Boston data set, fit classification models in order to predict whether a given suburb has a crime rate above or below the median. Explore LDA and QDA models using various subsets of the predictors and describe your findings.
+
+```{r}
+set.seed(9)
+library(MASS)
+? MASS:: Boston
+data.city <- Boston
+head(data.city)
+str(data.city)
+attach(data.city)
+```
+
+1.  Analyse the variable *crim*.
+
+```{r}
+
+```
+
+
+2.  We want to fit a classification model in order to predict whether a given suburb has a crime rate above or below the median. The variable *crim* is numeric, whereas the request is to fit a classification model, starting from LDA to predict whether a given suburb has a crime rate above or below the median.
+
+**ATTENTION**: first of all, we need to create a new variable that specifies if a suburb has a crime rate above or below the median, i.e., a dummy variable.
+
+```{r}
+
+```
+
+3.  Compute the descriptive statistics and comment them (as **homework**).
+
+```{r}
+
+```
+
+We can notice that the variable *chas* is coded as integer, even though in the documentation it is a dummy (categorical) variable. Therefore, we need to transform it into a factor.
+
+```{r}
+
+```
+
+The exercise requires to select a subset of predictors to run LDA and QDA. Let start from analyzing the correlation matrix of the quantitative variables, excluding the one (ones) considered as the response or categorical.
+
+```{r}
+
+```
+
+4.  Fit a Linear Discriminant Analysis on these data. What considerations should we take into account before fitting LDA? Use the package "MASS" for fitting LDA (function "lda").
+
+```{r}
+? lda
+
+```
+
+Which is the number of observations on which the model has been fitted?
+
+```{r}
+```
+
+Interpret the results.
+
+```{r}
+```
+
+A. Coefficients of linear discriminant
+
+```{r}
+```
+
+B. Prior probabilities
+
+```{r}
+
+```
+
+The original memberships are...
+
+```{r}
+
+```
+
+C. Group means
+
+```{r}
+
+```
+
+D. Graphical representation
+
+```{r}
+? plot.lda
+```
+
+5.  Evaluate the fitted model and comment the results.
+
+```{r}
+? predict.lda
+
+```
+
+How is the class membership assessed?
+
+```{r}
+
+```
+
+Compute the confusion matrix on the test data.
+
+```{r}
+```
+
+
+```{r}
+```
+
+6.  Compute the Sensitivity, Specificity and False Positive Rate.
+
+A. Sensitivity (True positive rate): TP/P = TP/(FN + TP)
+
+```{r}
+
+```
+
+
+```{r}
+
+```
+
+C. False Positive Rate: FP/N
+
+```{r}
+
+```
+
+7.  Fit a Quadratic Discriminant Analysis on these data. Which is the difference between QDA and LDA?
+
+Run QDA with the same predictors.
+
+```{r}
+? qda
+```
+
+8.  Analyse the results.
+
+```{r}
+
+```
+
+9.  Evaluate the QDA fitted model.
+
+```{r}
+
+```
+
+
+```{r}
+# Overall missclassification (test error)
+...
+
+# Sensitivity (True positive rate): TP/P
+...
+
+# Specificity: TN/N
+...
+
+# False positive rate: FP/N
+...
+```
+
+Computing the sample covariance matrix on the original data for each group defined by *crim01* reveals significant differences. Therefore, QDA appears more suitable than LDA in this case (we should also check the normality assumption!).
+
+```{r}
+
+```
+
+------------------------------------------------------------------------
+
+#### 3. Comparison with Logistic Regression 
+
+10. Compare the results obtained before with the logistic regression model.
+
+Remember that logistic regression uses linear decision boundaries, like LDA, but it does not require the Gaussian assumption for the predictors.
+
+```{r}
+
+```
+
+
+```{r}
+# Sensitivity (True positive rate): TP/P
+Cmatrix.lda[2, 2]/Cmatrix.lda[2, 3] 
+Cmatrix.qda[2, 2]/Cmatrix.qda[2, 3] 
+Cmatrix.glm[2, 2]/Cmatrix.glm[2, 3] 
+
+# Specificity: TN/N
+Cmatrix.lda[1, 1]/Cmatrix.lda[1, 3] 
+Cmatrix.qda[1, 1]/Cmatrix.qda[1, 3]
+Cmatrix.glm[1, 1]/Cmatrix.glm[1, 3] 
+
+# False positive rate: FP/N
+1 - (Cmatrix.lda[1, 1]/Cmatrix.lda[1, 3])
+1 - (Cmatrix.qda[1, 1]/Cmatrix.qda[1, 3])
+1 - (Cmatrix.glm[1, 1]/Cmatrix.glm[1, 3])
+```
+
+Look at the results of the logistic regression model in terms of the coefficient estimates.
+
+```{r}
+
+```
+
+If we set the threshold for the p-value to $0.05$, we can re-run the model as follows. 
+
+```{r}
+
+```
+
+**Homework**
+
+A. Re-run LDA and QDA with the reduced set of predictors and compare their results with those of the second logistic regression model.
+
+B. Try to replicate the simulation study in the book, by choosing one scenario.
+
+**FUNDAMENTAL**: since you are working with random subsets (train and test sets), your results can differ from those reported here. To replicate your findings in your own laptop more times, set a seed.

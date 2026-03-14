@@ -1,0 +1,5 @@
+library(datasets)
+data(state)
+data <- as.data.frame(state.x77)
+fit <- lm(Income ~ ., data = data)
+summary(fit)

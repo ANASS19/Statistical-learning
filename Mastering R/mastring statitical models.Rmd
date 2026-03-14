@@ -1,0 +1,332 @@
+---
+title: "Mastering models"
+output: html_document
+date: "2026-02-07"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+
+
+Logistic Regression: Complete Guide from Scratch
+
+```{r}
+
+# Create data to visualize the logistic function
+x <- seq(-10, 10, by = 0.1)
+y <- 1 / (1 + exp(-x))
+
+plot(x, y, type = "l", lwd = 3, col = "blue",
+     main = "The Logistic (Sigmoid) Function",
+     xlab = "Linear Combination (β₀ + β₁X)",
+     ylab = "Probability P(Y=1)",
+     ylim = c(0, 1))
+abline(h = 0.5, col = "red", lty = 2)
+abline(v = 0, col = "red", lty = 2)
+grid()
+```
+
+```{r}
+# Create our dataset
+patients <- data.frame(
+  Age = c(25, 30, 35, 40, 45, 50, 55, 60, 65, 70,
+          28, 33, 38, 43, 48, 53, 58, 63, 68, 73),
+  Smoker = c(0, 0, 0, 0, 1, 1, 1, 1, 1, 1,
+             0, 0, 1, 1, 0, 1, 1, 0, 1, 1),
+  Disease = c(0, 0, 0, 0, 0, 1, 1, 1, 1, 1,
+              0, 0, 0, 1, 0, 1, 1, 1, 1, 1)
+)
+
+# View the data
+print(patients)
+```
+
+
+```{r}
+# fit the model
+# family = binomial tells R this is logistic regression
+
+model <- glm(Disease~Age+Smoker,data = patients,family = binomial)
+
+
+
+```
+
+```{r}
+summary(model)
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+
+#  0. Install the package "carData" and recall it [library(carData)]. Load the 
+#     "TitanicSurvival" data set via the command "data(TitanicSurvival)".
+#
+install.packages("caraData")
+
+```
+
+
+```{r}
+#load the library
+library(carData)
+data("TitanicSurvival")
+
+```
+
+
+```{r}
+data("TitanicSurvival")
+```
+
+
+```{r}
+#Lets explore the data first 
+
+head(TitanicSurvival)
+str(TitanicSurvival)
+summary(TitanicSurvival)
+```
+
+
+```{r}
+head(TitanicSurvival,10)
+```
+
+
+```{r}
+# Chech for missing values
+colSums(is.na(TitanicSurvival))
+```
+##Step 1: Data Exploration (Always do this first!)
+
+
+```{r}
+# How many survived?
+table(TitanicSurvival$survived)
+
+# Survival by sex
+table(TitanicSurvival$survived, TitanicSurvival$sex)
+
+# Survival by class
+table(TitanicSurvival$survived, TitanicSurvival$passengerClass)
+
+# Proportions
+prop.table(table(TitanicSurvival$survived, TitanicSurvival$sex), margin = 2)
+
+```
+
+
+```{r}
+#Fit the logistic regression model
+# We'll use all available predictors
+model <- glm(survived~sex+age+passengerClass,data = TitanicSurvival,family = binomial)
+```
+```{r}
+```
+
+
+```{r}
+#view The results
+summary(model)
+```
+
+
+```{r}
+#remove the NAs
+data_titan <- TitanicSurvival
+summary(data_titan)
+
+ncol(data_titan)
+
+```
+
+
+```{r}
+
+# Check the contrasts (reference categories)
+contrasts(TitanicSurvival$sex)
+
+contrasts(TitanicSurvival$passengerClass)
+
+```
+
+
+```{r}
+
+# question 3
+#  3. Which is the predicted probability that Anderson, Mr. Harry survived given the predictors?
+#     Which is the predicted probability that Brandeis, Mr. Emil survived given the predictors?
+#     Are the results consistent with the information on the survival of the two persons?
+#     [Suggestion: use "contrasts" if necessary for the interpretation of the results]
+
+anderson <- TitanicSurvival["Anderson, Mr. Harry", ]
+brandies <- TitanicSurvival["Brandeis, Mr. Emil",]
+
+anderson
+
+
+
+```
+
+
+```{r}
+# Create data frame with their information
+new_passengers <- data.frame(
+  sex = c("male", "male"),
+  age = c(48, 48),
+  passengerClass = c("1st", "2nd")
+)
+rownames(new_passengers) <- c("Anderson, Mr. Harry", "Brandeis, Mr. Emil")
+
+# Get predicted probabilities
+predictions <- predict(model, 
+                       newdata = new_passengers, 
+                       type = "response")
+
+# View results
+print(predictions)
+```
+
+
+
+```{r}
+# Create a nice summary table
+results <- data.frame(
+  Name = c("Anderson, Mr. Harry", "Brandeis, Mr. Emil"),
+  Sex = c("male", "male"),
+  Age = c(48, 48),
+  Class = c("1st", "2nd"),
+  Predicted_Probability = round(predictions, 4),
+  Predicted_Outcome = ifelse(predictions > 0.5, "yes", "no"),
+  Actual_Outcome = c("yes", "no"),
+  Consistent = c(
+    ifelse(predictions[1] > 0.5, "yes", "no") == "yes",
+    ifelse(predictions[2] > 0.5, "yes", "no") == "no"
+  )
+)
+
+print(results)
+
+
+# Get predicted probabilities for ALL passengers in the dataset
+all_predictions <- predict(model, type = "response")
+
+# Create the survival.pred variable
+# "yes" if predicted probability > 0.5, "no" otherwise
+survival.pred <- ifelse(all_predictions > 0.5, "yes", "no")
+
+# Add it to the dataset
+TitanicSurvival$survival.pred <- survival.pred
+
+# View some results
+head(data.frame(
+  Name = rownames(TitanicSurvival),
+  Actual = TitanicSurvival$survived,
+  Predicted_Prob = round(all_predictions, 3),
+  Predicted = survival.pred
+), 20)
+```
+
+
+```{r}
+## EXERCISE 2
+
+#  1. Consider now the data set "banknote" in the package "mclust".
+#     The data set contains six measurements made on 100 genuine and 100 
+#     counterfeit old-Swiss 1000-franc bank notes.
+#     Fit a Gaussian mixture model by fixing G = 2.
+#     ATTENTION: remember to install and load the package.
+
+
+#  2. Evaluate the result by computing the Adjusted Rand Index (library "mclust") between the 
+#     estimated partition in two groups and the theoretical one defined by Status. 
+#     How many misclassifications are there?
+
+
+#  3. Fit a robust Gaussian mixture model using the "tclust" package by setting  
+#     alpha = 0.1 and restr.fact = 65 and compare the results of the classification 
+#     with those obtained from mclust.
+#     Which kind of banknotes are mostly classified as outliers?
+
+```
+
+
+```{r}
+install.packages("mclust")
+library("mclust")
+
+```
+
+
+```{r}
+str(banknote)
+```
+
+
+```{r}
+head(banknote)
+```
+
+
+```{r}
+
+summary(banknote)
+
+data.banknote = banknote[,-1]
+
+str(data.banknote)
+
+summary(data.banknote)
+
+
+
+
+
+```
+
+
+```{r}
+model.gmm <- Mclust(data.banknote,G=2)
+
+summary(model.gmm)
+```
+
+
+```{r}
+```
+

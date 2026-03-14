@@ -1,0 +1,172 @@
+---
+title: "Exam AFoS - Janaury Session a.a. 2025/2026"
+author: "NAME AND SURNAME"
+date: "Monday, January 12, 2026"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Exam AFoS - Janaury Session
+
+### Monday, January 12, 2026
+
+------------------------------------------------------------------------
+
+##### YOU WILL FIND THE INSTRUCTIONS FOR THE R PART OF THE EXAM BELOW. 
+##### **READ THE INSTRUCTIONS CAREFULLY** AND REMEMBER TO SAVE AND UPLOAD YOUR .Rmd, .HTML and Workspace ON "ESAMIONLINE".
+
+-1. Rename the file with your family name (in the "Author" space).
+
+0.  Upload the data set from "DataExam_Jan2026.RData" by simply clicking on it.
+
+The data set called "abalone.red" is a subset of the original data set "abalone" from UCI repository, which is useful to predict the age of abalone from physical measurements. The variables are the following.
+
+1. life_stage: categorical variable with two levels (I = Infant, A = Adult)
+2. length: continuous variable, the longest shell in mm
+3. diameter: continuous variable,	perpendicular to length	in mm
+4. height: continuous variable, with meat in shell in mm
+5. whole_weight: continuous variable, whole abalone	in grams
+6. shucked_weight: continuous variable, weight of meat in grams
+7. viscera_weight: continuous variable, gut weight (after bleeding) in grams	
+8. shell_weight: continuous variable,	after being dried	in grams
+9. rings: continuous variable, age in years
+
+## Exercise 1
+
+1. Run a multiple linear regression model to predict the age of abalones WITHOUT including the variable "life_stage" as a predictor.
+
+```{r}
+str(abalone.red)
+
+# Fit multiple linear regression without life_stage
+reg.mult <- lm(rings ~ . - life_stage, data = abalone.red)
+```
+
+2. Which are the statistically significant predictors? Comment on the results and fit a multiple linear regression considering only the statistically significant predictors.
+
+```{r}
+# Show results
+summary(reg.mult)
+
+# I consider the statistically significant level equal to ‘**’ 0.01. Therefore, I select the following predictors height, whole_weight, shucked_weight, viscera_weight, and shell_weight.
+
+reg.mult2 <- lm(rings ~ height + whole_weight + shucked_weight + viscera_weight + shell_weight, data = abalone.red)
+
+summary(reg.mult2)
+```
+
+3. Comment the fit of the two models by comparing them.
+
+```{r}
+# The model explains about 43% of the variability in abalone age, showing a moderate fit.
+# All predictors are statistically significant: age increases with height, whole weight, and shell weight, and decreases with shucked weight and viscera weight.
+
+# The Adjusted R-squared ≈ 0.43 shows that the model explains a moderate portion of the variability in age, and its closeness to the R-squared indicates no overfitting.
+
+# The adjusted R-squared (≈ 0.43) shows a moderate fit, and its similarity to Multiple R-squared indicates no overfitting.
+```
+
+4. Depending on the first letter of your SURNAME/FAMILY NAME, interpret the regression coefficient as follows:
+
+- surname with first letter from A to I, interpret the coefficient of the predictor "height".
+- surname with first letter from J to Z, interpret the coefficient of the predictor "viscera_weight".
+```{r}
+# Holding all other variables fixed, an increase of one unit in viscera weight is associated with a decrease of about 8.3 rings in the predicted abalone age.
+```
+
+
+5. Are there outliers in the data? If so, which kind of outliers? Comment on this justifying your response.
+
+**SUGGESTION:** remember to use the input "id.n" to plot the point labels.
+
+```{r}
+plot(reg.mult2, which = 5, nrow(abalone.red))
+```
+ANSWER:
+Yes, there are outliers in the data.
+
+The plot shows 547 is within Standard residual -2, 2 and moderately a high leverage point. 418 is a bad leverage point outside the range -2, 2. 478 point outside the range -2, 2 and a vertical outlier.
+
+From ChatGPT:
+Yes, there are outliers in the data.
+
+Observation 547 lies within the standard residual range [−2, 2] but shows moderately high leverage, so it may be influential. Observation 418 is a bad leverage point, as it has high leverage and a standardized residual outside [−2, 2]. Observation 478 is a vertical (response) outlier, since it has a standardized residual outside [−2, 2] but no unusually high leverage.
+
+MEANING OF IT MAY BE INFLUENTIAL POINT:
+Observation 547 may be influential because, despite having a standard residual within [−2, 2], its high leverage means it can noticeably affect the regression estimates.
+
+It may be influential because its high leverage allows it to affect the fitted model even without a large residual.
+
+
+## Exercise 2
+
+0. Use the same data set of the previous exercise.
+
+1. Run a robust Gaussian Mixture Model WITHOUT considering the variable "life_stage". This represents our theoretical classification vector. Set the number of clusters accordingly and the proportion of outlying observations equal to $0.10$.
+
+**ATTENTION:** use the function "tclust" from the package "tclust". Install it if necessary.
+
+```{r}
+library(tclust)
+# set.seed(123)
+
+# Run a robust Gaussian Mixture Model WITHOUT considering the variable "life_stage"
+r.gmm <- tclust(abalone.red[, -1], k = 2, alpha = 0.10)
+r.gmm$cluster
+names(r.gmm)
+```
+
+2.  Excluding the outliers, which is the misclassification rate? Compute the confusion matrix, and the misclassification rate accordingly. Is "life_stage" correctly recognized?
+
+```{r}
+# Identify non-outliers
+# non_outliers <- r.gmm$cluster != 0
+
+# Confusion matrix
+#table(abalone.red$life_stage[r.gmm$cluster != 0], r.gmm$cluster[r.gmm$cluster != 0])
+table(theoretical = abalone.red$life_stage[r.gmm$cluster !=0], estimated = r.gmm$cluster[r.gmm$cluster != 0])
+
+# Misclassification Rate
+(77 + 71) / length(abalone.red$life_stage[r.gmm$cluster != 0]) * 100
+
+# Misclassification rate = 27.7%
+```
+
+3. Compare the theoretical cluster sizes obtained by the variable "life_stage" with those estimated by the model. 
+
+```{r}
+# Theoretical cluster sizes
+table(abalone.red$life_stage)
+
+# Estimated cluster sizes (excluding outliers)
+table(r.gmm$cluster[r.gmm$cluster != 0])
+```
+# The theoretical groups have sizes 364 (I) and 231 (A), while the model estimates 332 and 203 observations. The clusters are smaller due to trimming, but their sizes are similar, indicating good agreement with the true life stages.
+
+# The theoretical groups have sizes 364 (I) and 231 (A), while the model estimates 332 and 203 observations in the two clusters after trimming.
+# The estimated clusters are slightly smaller because outliers are removed, but their relative sizes are similar, showing a reasonable agreement between the model and the true life stages.
+
+4. What changes increasing the proportion of outliers by $0.05$? Comment on the misclassifcations by comparing them with those of the previous model. What changes and why in your opinion?
+
+```{r}
+set.seed(123)
+
+r.gmm2 <- tclust(abalone.red[, -1], k = 2, alpha = 0.15)
+
+# Misclassification excluding outliers
+# Condusion Matrix Exclude outliers
+table(theoretical = abalone.red$life_stage[r.gmm2$cluster != 0], estimated = r.gmm2$cluster[r.gmm2$cluster != 0])
+
+# Misclassification rate
+(193 + 159) / length(abalone.red$life_stage[r.gmm2$cluster != 0]) * 100
+# (178 + 125) / (123 + 178 + 125 + 20) * 100
+```
+# Increasing the trimming level removes more observations as outliers. This leads to a higher misclassification rate because less data are used to form the clusters, making the separation between life stages worse.
+
+# By increasing the trimming level (α = 0.15), more observations are classified as outliers and removed from the clustering. As a result, the misclassification rate increases (≈ 69.7%) compared to the previous model. This happens because, although trimming improves robustness, it also reduces the amount of information used to form the clusters, making the separation between life stages weaker. Consequently, the model recognizes life_stage less accurately when too many observations are trimmed.

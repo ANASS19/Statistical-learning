@@ -1,0 +1,98 @@
+---
+title: "Exam July"
+author: "NAME AND SURNAME"
+date: "Monday, July 7th, 2025"
+---
+
+------------------------------------------------------------------------
+
+### ADVANCED FOUNDATIONS OF STATISTICS FOR AI
+
+### Exam July
+
+### Monday, July 7th, 2025
+
+------------------------------------------------------------------------
+
+YOU WILL FIND THE INSTRUCTIONS FOR THE R PART OF THE EXAM BELOW. [READ THE INSTRUCTIONS CAREFULLY] AND REMEMBER TO SAVE AND UPLOAD YOUR .Rmd, .HTML and Workspace ON "ESAMIONLINE".
+
+-1. Rename the file with your family name (in the "author" space).
+
+0.  Load the dataset "BodyFat_July2025.Rdata" by simply clicking on it in the file section at the bottom right, considering the folder where the file is located as the working directory. The data set contains various body circumference measurements for 250 men related to the body fat.
+
+1. body.fat
+2. age (years)
+3. weight (lbs)
+4. height (inches)
+5. BMI 
+6. neck circumference (cm)
+7. chest circumference (cm)
+8. abdomen 2 circumference (cm)
+9. hip circumference (cm)
+10. thigh circumference (cm)
+11. knee circumference (cm)
+12. ankle circumference (cm)
+13. biceps (extended) circumference (cm)
+14. forearm circumference (cm)
+15. wrist circumference (cm)
+
+## Exercise 1
+
+1. Analyse and comment the correlation of the data by filling the following code.
+
+    ```{r}
+    library(corrplot)
+    corrplot(FILL IT, method = "color", number.digits = 2, number.cex = 0.8, tl.cex = 0.8, addCoef.col = "black", tl.col = "black", tl.srt = 45, is.corr = T)
+    ```
+
+2.  Implement a multiple regression model to study the relationships between the body fat and the other variables.
+
+    ```{r}
+    
+    ```
+
+3. Which predictors are statistically significant? Can the result be expected, considering Point 1? Comment on this and re-run the model using only the statistically significant predictors.
+
+    ```{r}
+    
+    ```
+
+4. Compare the fit of the model that includes all predictors with the fit of the model that includes only the statistically significant predictors. What does the difference imply? Comment on these two results and their difference. 
+
+    ```{r}
+    
+    ```
+
+5.  Interpret the coefficient of "wrist" if your surname begins with a letter from A to J, and that of "abdomen" if it begins with a letter from K to Z.
+**SUGGESTION**: see also the description of the data set at the beginning of this file.
+
+6. Are there outliers? If yes, classify them by identifying their typology and properly justifying your answer.
+**ATTENTION**: remember to use the input "id.n" in the plot function.
+
+    ```{r}
+    
+    ```
+
+## Exercise 2
+
+Use the same data set for the following points.
+
+1. In the next point, you need to run a factor analysis model on the previous data set by removing the variable "body.fat". Choose the number of factor considering the magnitude of the eigenvalues of the correlation matrix. Justify your response.
+
+    ```{r}
+    
+    ```
+
+2. Run a factor analysis model on the data set by removing the variable "body.fat" and considering the number of factors selected in Point 1. Comment the structure of the loading matrix. Which factor is each variable assigned to? Do you expect this result considering the correlation among variables and the purpose of the factor analysis model? Justify you response.
+**ATTENTION**: install the package *psych* if necessary. 
+
+    ```{r}
+    library(psych)
+    fa.body <- fa(FILL IT, nfactors = FILL IT, n.obs = FILL IT, covar = FALSE, rotate = "none")
+    ```
+
+3. Which is the variance explained by the factors? Comment on this.
+
+    ```{r}
+    
+    ```
